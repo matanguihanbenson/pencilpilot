@@ -11,12 +11,11 @@ void main() {
     for (final label in <String>['Home', 'Library', 'Create', 'Gallery']) {
       expect(find.text(label), findsWidgets, reason: label);
     }
+    expect(find.text('Phase 0 scaffold'), findsOneWidget);
   });
 
-  testWidgets('switching destination changes the visible tab', (tester) async {
+  testWidgets('switching destination shows that destination', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: PencilPilotApp()));
-
-    expect(find.text('Phase 0 scaffold'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.grid_view_outlined));
     await tester.pumpAndSettle();

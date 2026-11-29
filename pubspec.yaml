@@ -23,12 +23,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  assets:
-    - assets/templates/
-    - assets/lessons/
-    - assets/voice/
-    - assets/icons/
-
   fonts:
     - family: Inter
       fonts:

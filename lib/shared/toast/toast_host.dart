@@ -15,7 +15,6 @@ class ToastHost extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final toasts = ref.watch(toastQueueProvider);
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Stack(
       children: [
@@ -24,9 +23,10 @@ class ToastHost extends ConsumerWidget {
           Positioned(
             left: AppSpacing.lg,
             right: AppSpacing.lg,
-            bottom: bottomInset + AppSpacing.xl,
+            bottom: 0,
             child: SafeArea(
               top: false,
+              minimum: const EdgeInsets.only(bottom: AppSpacing.xl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -52,16 +52,8 @@ class _ToastCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final queue = ref.read(toastQueueProvider.notifier);
-    final accent = switch (toast.kind) {
-      ToastKind.success => AppColors.success,
-      ToastKind.error => AppColors.danger,
-      ToastKind.info => AppColors.amberDeep,
-    };
-    final icon = switch (toast.kind) {
-      ToastKind.success => Icons.check_circle_outline,
-      ToastKind.error => Icons.error_outline,
-      ToastKind.info => Icons.info_outline,
-    };
+    final accent = toast.kind == ToastKind.error ? AppColors.danger : AppColors.success;
+    final icon = toast.kind == ToastKind.error ? Icons.error_outline : Icons.check_circle_outline;
 
     return Semantics(
       liveRegion: true,

@@ -7,17 +7,13 @@ import '../../app/theme/app_colors.dart';
 /// the only text it shows is the screen name from spec Section 3 plus a note
 /// that this is scaffolding.
 class PhasePlaceholder extends StatelessWidget {
-  const PhasePlaceholder({super.key, required this.title, this.asRoute = false});
+  const PhasePlaceholder({super.key, required this.title});
 
   final String title;
 
-  /// Flow screens own their scaffold and back control; tabs sit inside the
-  /// shell's scaffold instead.
-  final bool asRoute;
-
   @override
   Widget build(BuildContext context) {
-    final content = Center(
+    return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
@@ -34,8 +30,5 @@ class PhasePlaceholder extends StatelessWidget {
         ),
       ),
     );
-
-    if (!asRoute) return content;
-    return Scaffold(appBar: AppBar(title: Text(title)), body: content);
   }
 }

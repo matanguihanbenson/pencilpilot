@@ -35,6 +35,17 @@ by D-0xx).
 | D-020 | Application ID stays `com.pencilpilot.pencilpilot` for the scaffold and is **not** treated as final. | Spec Section 17 says the application ID is chosen in Phase 0, but OD-5 reserves the choice and the Play title check to riv, and it is permanent once published. Recorded as Open pending OD-5 rather than guessed. |
 | D-021 | Phase 0 adds no camera, image, storage or billing packages, and no third-party toast or routing package. | Those choices belong to Phase 1 and Phase 2 spikes (D-013), and Phase 0 stays honest about what it proves. Locked until the spikes run. |
 
+### Session 1 - Phase 0 review pass (30 Nov 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-022 | Routing is `MaterialApp.routes` plus `onUnknownRoute`; there is no hand-rolled route lookup, and the route list has one source of truth (the table itself). | Refines D-018. The first cut kept a builders map, a separate `all` list and an `onGenerateRoute` lookup for the same information; the framework already builds page routes from a table, so that was three copies of one fact. Locked. |
+| D-023 | Toasts have exactly two kinds, success and error, and the queue exposes only `success`, `error`, `dismiss` and `runAction`. | Spec Section 8 promises success or error feedback and nothing else, so a neutral kind and a `clear` method were unused surface. A third kind returns only with a screen that needs it. Locked. |
+| D-024 | The theme configures only what the scaffold renders: colour scheme, type, app bar, navigation bar, filled and text buttons. Card, icon-button, SnackBar and divider blocks are gone. | Unused theme blocks are dead configuration, and a SnackBar theme actively invites a second feedback path the rules forbid. Each block returns with the phase that first needs it. Locked. |
+| D-025 | There is no feature-flag file until a flag exists. | The rule is that flags live in one file, not that the file must exist empty; an empty flag map with nothing gated is weight without a purpose. Locked. |
+| D-026 | Design tokens are cut back to the ones in use, and the invalid `missing_return` analyzer entry is removed. | Unused tokens and analyzer options that no longer exist read as signal but carry none. Every token in the file is referenced. Locked. |
+| D-027 | Test helpers live in `test/support/`, and the route test opens every route instead of asserting its own constants. | Two toast test files had copied the same harness, and a `containsAll` over the same list proved nothing. Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to

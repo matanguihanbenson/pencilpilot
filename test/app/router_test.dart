@@ -1,25 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pencilpilot/app/app.dart';
 import 'package:pencilpilot/app/router.dart';
+
+Future<NavigatorState> _pumpApp(WidgetTester tester) async {
+  await tester.pumpWidget(const ProviderScope(child: PencilPilotApp()));
+  return tester.state<NavigatorState>(find.byType(Navigator).first);
+}
 
 void main() {
   group('route table', () {
-    test('every named route resolves to a page route', () {
-      for (final name in AppRoutes.all) {
-        final route = AppRouter.onGenerateRoute(RouteSettings(name: name));
-        expect(route, isA<MaterialPageRoute<dynamic>>(), reason: name);
-        expect(route.settings.name, name);
-      }
-    });
-
-    test('an unknown route still resolves instead of dead ending', () {
-      final route = AppRouter.onGenerateRoute(const RouteSettings(name: '/not-a-screen'));
-      expect(route, isA<MaterialPageRoute<dynamic>>());
-    });
-
-    test('the route inventory matches spec Section 3', () {
+    test('covers the Section 3 inventory', () {
       expect(
-        AppRoutes.all,
+        AppRouter.routes.keys,
         containsAll(<String>[
           AppRoutes.home,
           AppRoutes.settings,
@@ -30,6 +24,31 @@ void main() {
           AppRoutes.paywall,
         ]),
       );
+    });
+
+    testWidgets('every flow route opens and closes without an error', (tester) async {
+      final navigator = await _pumpApp(tester);
+      final flowRoutes = AppRouter.routes.keys.where((name) => name != AppRoutes.home);
+
+      for (final name in flowRoutes) {
+        navigator.pushNamed(name);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: name);
+
+        navigator.pop();
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('an unknown route lands on a page with a way back', (tester) async {
+      final navigator = await _pumpApp(tester);
+
+      navigator.pushNamed('/not-a-screen');
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('/not-a-screen'), findsOneWidget);
+      expect(find.byType(BackButton), findsOneWidget);
     });
   });
 }

@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../shared/widgets/phase_placeholder.dart';
 
+typedef _Tab = ({String label, IconData icon, IconData selectedIcon});
+
 /// The four bottom-navigation destinations from spec Section 3. Content inside
 /// each destination is built in its feature phase; this shell only proves the
 /// navigation contract and keeps the flow routes out of the tab bar.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
-  static const _destinations = <_Destination>[
-    _Destination(label: 'Home', icon: Icons.home_outlined, selectedIcon: Icons.home),
-    _Destination(label: 'Library', icon: Icons.grid_view_outlined, selectedIcon: Icons.grid_view),
-    _Destination(label: 'Create', icon: Icons.add_a_photo_outlined, selectedIcon: Icons.add_a_photo),
-    _Destination(label: 'Gallery', icon: Icons.collections_outlined, selectedIcon: Icons.collections),
+  static const List<_Tab> _tabs = <_Tab>[
+    (label: 'Home', icon: Icons.home_outlined, selectedIcon: Icons.home),
+    (label: 'Library', icon: Icons.grid_view_outlined, selectedIcon: Icons.grid_view),
+    (label: 'Create', icon: Icons.add_a_photo_outlined, selectedIcon: Icons.add_a_photo),
+    (label: 'Gallery', icon: Icons.collections_outlined, selectedIcon: Icons.collections),
   ];
 
   @override
@@ -29,8 +31,7 @@ class _AppShellState extends State<AppShell> {
         child: IndexedStack(
           index: _index,
           children: [
-            for (final destination in AppShell._destinations)
-              PhasePlaceholder(title: destination.label),
+            for (final tab in AppShell._tabs) PhasePlaceholder(title: tab.label),
           ],
         ),
       ),
@@ -38,23 +39,14 @@ class _AppShellState extends State<AppShell> {
         selectedIndex: _index,
         onDestinationSelected: (index) => setState(() => _index = index),
         destinations: [
-          for (final destination in AppShell._destinations)
+          for (final tab in AppShell._tabs)
             NavigationDestination(
-              icon: Icon(destination.icon),
-              selectedIcon: Icon(destination.selectedIcon),
-              label: destination.label,
+              icon: Icon(tab.icon),
+              selectedIcon: Icon(tab.selectedIcon),
+              label: tab.label,
             ),
         ],
       ),
     );
   }
-}
-
-@immutable
-class _Destination {
-  const _Destination({required this.label, required this.icon, required this.selectedIcon});
-
-  final String label;
-  final IconData icon;
-  final IconData selectedIcon;
 }

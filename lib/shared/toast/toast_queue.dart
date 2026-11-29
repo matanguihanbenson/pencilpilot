@@ -45,15 +45,6 @@ class ToastQueue extends Notifier<List<ToastMessage>> {
     );
   }
 
-  void info(String message, {String? actionLabel, VoidCallback? onAction}) {
-    _enqueue(
-      message: message,
-      kind: ToastKind.info,
-      actionLabel: actionLabel,
-      onAction: onAction,
-    );
-  }
-
   void dismiss(String id) {
     _timers.remove(id)?.cancel();
     state = state.where((toast) => toast.id != id).toList(growable: false);
@@ -66,14 +57,6 @@ class ToastQueue extends Notifier<List<ToastMessage>> {
     final toast = matches.first;
     dismiss(id);
     toast.onAction?.call();
-  }
-
-  void clear() {
-    for (final timer in _timers.values) {
-      timer.cancel();
-    }
-    _timers.clear();
-    state = const <ToastMessage>[];
   }
 
   void _enqueue({
@@ -91,7 +74,7 @@ class ToastQueue extends Notifier<List<ToastMessage>> {
     );
 
     final next = <ToastMessage>[...state, toast];
-    while (next.length > _maxVisible) {
+    if (next.length > _maxVisible) {
       final dropped = next.removeAt(0);
       _timers.remove(dropped.id)?.cancel();
     }

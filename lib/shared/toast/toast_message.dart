@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-enum ToastKind { success, error, info }
+/// Spec Section 8 promises a success or an error toast for every mutation, so
+/// those are the only kinds. A neutral kind returns only if a screen needs one.
+enum ToastKind { success, error }
 
 /// One piece of feedback from a mutation. Deleting always offers Undo, so the
 /// action pair is part of the model rather than a special case in the UI.

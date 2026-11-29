@@ -100,6 +100,25 @@ exactly one architecture. Nothing from it was carried forward.
   as final (D-020).
 - OD-1, OD-2, OD-3, OD-4 and OD-6 remain open and untouched by this phase.
 
+## Review pass (same session)
+
+A second read of the scaffold removed what it was not using. Net: 21 files touched, one file deleted
+(`lib/core/flags/feature_flags.dart`), 16 tests still passing and analyze still clean.
+
+- Deleted the dead `AppRoot` widget and the empty feature-flag file.
+- Router now uses `MaterialApp.routes` with `onUnknownRoute`; the duplicate route list, the builders map
+  and the `onGenerateRoute` lookup are gone, and `PhasePlaceholder` lost its `asRoute` flag because the
+  router composes the scaffold.
+- `AppShell` uses a record list instead of a private destination class.
+- Toasts expose success and error only, with the neutral kind and `clear` removed; the host no longer
+  applies the bottom inset twice.
+- Theme keeps only the blocks the scaffold renders; the SnackBar theme went because it contradicts the
+  one-toast rule.
+- Design tokens trimmed to the ones referenced; the obsolete `missing_return` analyzer entry removed;
+  empty asset declarations removed so no `.gitkeep` files are bundled.
+- Test harness for toasts extracted to `test/support/`; the route test now opens every route instead of
+  asserting a copy of its own constants.
+
 ## Phase gate status
 
 Phase 0's deliverables are present and its checks pass. Per rules.md section 10 this is reported as what

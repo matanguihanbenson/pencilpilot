@@ -14,40 +14,32 @@ abstract final class AppRoutes {
   static const lessonPlayer = '/lesson';
   static const outlineStudio = '/outline';
   static const paywall = '/paywall';
-
-  static const all = <String>[
-    home,
-    settings,
-    templateDetail,
-    traceSession,
-    lessonPlayer,
-    outlineStudio,
-    paywall,
-  ];
 }
 
 /// One route table for the app. v1 has no deep links and no nested shell routes,
-/// so the framework's own named routes are enough and no routing package is
-/// adopted (DECISIONS.md D-018).
+/// so MaterialApp's own route table is the whole router and no routing package
+/// is adopted (DECISIONS.md D-018).
 abstract final class AppRouter {
-  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
-    final builder = _builders[settings.name];
-    if (builder == null) {
-      return MaterialPageRoute<dynamic>(
-        builder: (_) => PhasePlaceholder(title: settings.name ?? 'Unknown route', asRoute: true),
-        settings: settings,
-      );
-    }
-    return MaterialPageRoute<dynamic>(builder: builder, settings: settings);
+  static final Map<String, WidgetBuilder> routes = <String, WidgetBuilder>{
+    AppRoutes.home: (_) => const AppShell(),
+    AppRoutes.settings: (_) => _flow('Settings'),
+    AppRoutes.templateDetail: (_) => _flow('Template Detail'),
+    AppRoutes.traceSession: (_) => _flow('Trace Session'),
+    AppRoutes.lessonPlayer: (_) => _flow('Lesson Player'),
+    AppRoutes.outlineStudio: (_) => _flow('Outline Studio'),
+    AppRoutes.paywall: (_) => _flow('Paywall'),
+  };
+
+  /// An unknown route stays on screen instead of dead ending. The app bar keeps
+  /// the back control so the user is never trapped.
+  static Route<dynamic> onUnknownRoute(RouteSettings settings) {
+    return MaterialPageRoute<dynamic>(
+      builder: (_) => _flow(settings.name ?? 'Unknown route'),
+      settings: settings,
+    );
   }
 
-  static final Map<String, WidgetBuilder> _builders = <String, WidgetBuilder>{
-    AppRoutes.home: (_) => const AppShell(),
-    AppRoutes.settings: (_) => const PhasePlaceholder(title: 'Settings', asRoute: true),
-    AppRoutes.templateDetail: (_) => const PhasePlaceholder(title: 'Template Detail', asRoute: true),
-    AppRoutes.traceSession: (_) => const PhasePlaceholder(title: 'Trace Session', asRoute: true),
-    AppRoutes.lessonPlayer: (_) => const PhasePlaceholder(title: 'Lesson Player', asRoute: true),
-    AppRoutes.outlineStudio: (_) => const PhasePlaceholder(title: 'Outline Studio', asRoute: true),
-    AppRoutes.paywall: (_) => const PhasePlaceholder(title: 'Paywall', asRoute: true),
-  };
+  static Widget _flow(String title) {
+    return Scaffold(appBar: AppBar(), body: PhasePlaceholder(title: title));
+  }
 }

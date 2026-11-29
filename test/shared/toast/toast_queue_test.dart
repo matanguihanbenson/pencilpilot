@@ -1,36 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pencilpilot/shared/toast/toast_message.dart';
 import 'package:pencilpilot/shared/toast/toast_queue.dart';
 
-class _RefCapture extends ConsumerWidget {
-  const _RefCapture({required this.onRef});
-
-  final void Function(WidgetRef ref) onRef;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    onRef(ref);
-    return const SizedBox.shrink();
-  }
-}
-
-Future<WidgetRef> _pumpQueue(WidgetTester tester) async {
-  WidgetRef? captured;
-  await tester.pumpWidget(
-    ProviderScope(
-      child: MaterialApp(
-        home: _RefCapture(onRef: (ref) => captured = ref),
-      ),
-    ),
-  );
-  return captured!;
-}
+import '../../support/toast_harness.dart';
 
 void main() {
-  testWidgets('a success toast is queued and visible', (tester) async {
-    final ref = await _pumpQueue(tester);
+  testWidgets('a success toast is queued with its kind', (tester) async {
+    final ref = await pumpToastHarness(tester);
 
     ref.read(toastQueueProvider.notifier).success('Drawing saved');
     await tester.pump();
@@ -42,7 +18,7 @@ void main() {
   });
 
   testWidgets('only the newest three toasts are kept', (tester) async {
-    final ref = await _pumpQueue(tester);
+    final ref = await pumpToastHarness(tester);
     final queue = ref.read(toastQueueProvider.notifier);
 
     queue.success('one');
@@ -57,34 +33,34 @@ void main() {
   });
 
   testWidgets('undo runs the action and closes the toast', (tester) async {
-    final ref = await _pumpQueue(tester);
+    final ref = await pumpToastHarness(tester);
     final queue = ref.read(toastQueueProvider.notifier);
     var undone = false;
 
     queue.success('Drawing deleted', actionLabel: 'Undo', onAction: () => undone = true);
     await tester.pump();
 
-    final id = ref.read(toastQueueProvider).single.id;
-    queue.runAction(id);
+    queue.runAction(ref.read(toastQueueProvider).single.id);
     await tester.pump();
 
     expect(undone, isTrue);
     expect(ref.read(toastQueueProvider), isEmpty);
   });
 
-  testWidgets('a toast dismisses itself after its visible window', (tester) async {
-    final ref = await _pumpQueue(tester);
-    ref.read(toastQueueProvider.notifier).info('Outlines reset');
+  testWidgets('an error toast stays longer than a success toast', (tester) async {
+    final ref = await pumpToastHarness(tester);
+    ref.read(toastQueueProvider.notifier).error('Purchase did not complete');
 
     await tester.pump();
-    expect(ref.read(toastQueueProvider), hasLength(1));
-
     await tester.pump(const Duration(seconds: 5));
+    expect(ref.read(toastQueueProvider), hasLength(1), reason: 'still visible at 5 s');
+
+    await tester.pump(const Duration(seconds: 2));
     expect(ref.read(toastQueueProvider), isEmpty);
   });
 
   testWidgets('dismiss removes exactly one toast', (tester) async {
-    final ref = await _pumpQueue(tester);
+    final ref = await pumpToastHarness(tester);
     final queue = ref.read(toastQueueProvider.notifier);
 
     queue.success('first');
