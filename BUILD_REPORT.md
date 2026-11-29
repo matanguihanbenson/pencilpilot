@@ -121,6 +121,21 @@ A second read of the scaffold removed what it was not using. Net: 21 files touch
 - Test harness for toasts extracted to `test/support/`; the route test now opens every route instead of
   asserting a copy of its own constants.
 
+## Phase 1, in progress - Trace Session state (camera-free half)
+
+Built without a device, so it can be proven now and wired to the camera later.
+
+| Item | Detail |
+|---|---|
+| `lib/features/trace/state/trace_session_state.dart` | Immutable overlay state: offset, scale, rotation, flip, opacity, lock, grid. All arithmetic is pure functions on the state, so it is testable with no widget tree. |
+| `lib/features/trace/state/trace_session_controller.dart` | The one owning Riverpod notifier, delegating every gesture to the state. No camera plugin, no widget, no storage. |
+
+Behaviour encoded: pan accumulates; zoom multiplies and clamps to 0.3 to 4.0; rotation accumulates; flip toggles; opacity clamps to 0.05 to 1.0; lock refuses pan, scale, rotation, flip and reset while leaving opacity and grid available; reset clears placement and opacity and keeps the grid preference; one `applyGesture` call applies pan, scale and rotation together.
+
+Tests: 26 new cases across `test/features/trace/` (state arithmetic, lock gating, reset, value semantics, and the controller through a real provider scope). Suite total 40 passing, analyze clean.
+
+Still open in this phase: camera spike on a real mid-range device, the overlay widget and gesture layer, torch and zoom, keep-screen-on, capture, session resume. Session state is deliberately not serialised yet (D-031).
+
 ## Phase gate status
 
 Phase 0's deliverables are present and its checks pass. Per rules.md section 10 this is reported as what

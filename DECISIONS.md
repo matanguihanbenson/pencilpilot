@@ -47,6 +47,14 @@ by D-0xx).
 | D-027 | Test helpers live in `test/support/`, and the route test opens every route instead of asserting its own constants. | Two toast test files had copied the same harness, and a `containsAll` over the same list proved nothing. Locked. |
 | D-028 | The card theme, `AppRadii.card` and `AppColors.line` are defined now, before any screen uses them, and a theme test guards them. | Riv's direction, 30 Nov 2026: library and gallery grids must inherit one card style instead of each restyling its own cards, so the design system is deliberately defined ahead of the screens. This is the single exception to the trim in D-024. Locked. |
 
+### Session 2 - Phase 1, camera-free half (30 Nov 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-029 | `TraceSessionController` is a Riverpod `Notifier` over an immutable `TraceSessionState`, and all transform arithmetic lives in that state as pure functions. | Keeps one owner of overlay state (D-008) while making the arithmetic testable with no widget tree, no camera and no device, which is what this half of Phase 1 has to prove. The camera layer will read the same state when it arrives. Locked. |
+| D-030 | v1 overlay scope is horizontal flip only, grid off by default, opacity default 0.5 within 0.05 to 1.0, scale within 0.3 to 4.0. Lock refuses pan, scale, rotation, flip and reset; opacity and grid stay available because neither can move the overlay. | Spec Section 5 lists only a horizontal flip, so no vertical flip is added. The numeric ranges and the default opacity are implementation values chosen for the working screen, not product promises, and are revisited on device in the camera half of this phase. Locked. |
+| D-031 | Session state is not serialised yet. | The resume record (spec Section 10, TraceSession) belongs with the storage library chosen in the Phase 1/2 spike; inventing a format now would pre-empt that decision. Open until the store lands. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to
