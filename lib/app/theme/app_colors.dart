@@ -9,6 +9,9 @@ abstract final class AppColors {
   static const paper = Color(0xFFF7F2E7);
   static const paperDim = Color(0xFFEFE8D9);
   static const ink = Color(0xFF191612);
+  /// Edge of a paper card on the charcoal chrome. Library and gallery grids read
+  /// their card outline from here rather than picking their own.
+  static const line = Color(0xFFE2D7C3);
   static const amber = Color(0xFFE3A03B);
   static const danger = Color(0xFFC2413A);
   static const success = Color(0xFF2E7D5B);
@@ -16,6 +19,9 @@ abstract final class AppColors {
 
 abstract final class AppRadii {
   static const control = 12.0;
+  /// Card radius for template and drawing grids, defined here so both grids
+  /// inherit one shape instead of each styling its own.
+  static const card = 16.0;
 }
 
 abstract final class AppSpacing {

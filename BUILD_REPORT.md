@@ -113,7 +113,9 @@ A second read of the scaffold removed what it was not using. Net: 21 files touch
 - Toasts expose success and error only, with the neutral kind and `clear` removed; the host no longer
   applies the bottom inset twice.
 - Theme keeps only the blocks the scaffold renders; the SnackBar theme went because it contradicts the
-  one-toast rule.
+  one-toast rule. The card block stays by riv's direction (D-028), with `AppRadii.card` and
+  `AppColors.line` kept and a theme test guarding them, so the library and gallery grids inherit one card
+  style rather than restyling their own.
 - Design tokens trimmed to the ones referenced; the obsolete `missing_return` analyzer entry removed;
   empty asset declarations removed so no `.gitkeep` files are bundled.
 - Test harness for toasts extracted to `test/support/`; the route test now opens every route instead of
