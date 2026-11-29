@@ -29,6 +29,16 @@ abstract final class AppSpacing {
   static const md = 12.0;
   static const lg = 16.0;
   static const xl = 24.0;
+
+  /// Space between grid cells. Template and drawing grids take their
+  /// crossAxisSpacing and mainAxisSpacing from here, because the card theme
+  /// sets margin zero and a theme-level margin fights GridView spacing.
+  static const gridGap = md;
+
+  /// Space inside a card, applied by `AppCard`. Card and CardThemeData have no
+  /// padding of their own, so this is the only way card padding is inherited
+  /// rather than retyped by each grid.
+  static const cardPadding = md;
 }
 
 abstract final class AppDurations {

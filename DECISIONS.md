@@ -55,6 +55,13 @@ by D-0xx).
 | D-030 | v1 overlay scope is horizontal flip only, grid off by default, opacity default 0.5 within 0.05 to 1.0, scale within 0.3 to 4.0. Lock refuses pan, scale, rotation, flip and reset; opacity and grid stay available because neither can move the overlay. | Spec Section 5 lists only a horizontal flip, so no vertical flip is added. The numeric ranges and the default opacity are implementation values chosen for the working screen, not product promises, and are revisited on device in the camera half of this phase. Locked. |
 | D-031 | Session state is not serialised yet. | The resume record (spec Section 10, TraceSession) belongs with the storage library chosen in the Phase 1/2 spike; inventing a format now would pre-empt that decision. Open until the store lands. |
 
+### Session 3 - Grid spacing and card padding (30 Nov 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-032 | Grid spacing and card padding are tokens (`AppSpacing.gridGap`, `AppSpacing.cardPadding`, both 12), and `AppCard` applies the padding and the optional tap. | The card theme carries colour, radius and border but no padding, and it sets margin zero, so without a shared card every grid picks its own spacing. Riv's direction is that the grids inherit spacing the same way they inherit the shape, so both numbers live in the token file and one widget applies them. Locked. |
+| D-033 | Taps are handled inside `AppCard`, not wrapped around it. | Ink has to be clipped to the themed radius; wrapping a Card in an InkWell outside it either loses the clip or duplicates the radius in the caller. Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to

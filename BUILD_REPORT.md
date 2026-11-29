@@ -116,6 +116,9 @@ A second read of the scaffold removed what it was not using. Net: 21 files touch
   one-toast rule. The card block stays by riv's direction (D-028), with `AppRadii.card` and
   `AppColors.line` kept and a theme test guarding them, so the library and gallery grids inherit one card
   style rather than restyling their own.
+- Card spacing is defined with the shape (D-032): `AppSpacing.gridGap` and `AppSpacing.cardPadding` in the
+  token file, and `AppCard` in `lib/shared/widgets/` applies the padding, the themed shape and the
+  optional tap. Covered by `test/shared/widgets/app_card_test.dart`.
 - Design tokens trimmed to the ones referenced; the obsolete `missing_return` analyzer entry removed;
   empty asset declarations removed so no `.gitkeep` files are bundled.
 - Test harness for toasts extracted to `test/support/`; the route test now opens every route instead of
