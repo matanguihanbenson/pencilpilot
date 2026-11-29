@@ -100,14 +100,22 @@ Every mutation replaces the state with a new instance, so a rebuild happens only
 1. A locked session refuses pan, scale, rotation, flip, gesture updates and reset, and allows opacity, grid,
    torch, zoom and focus.
 2. Scale and opacity never leave their ranges, from gestures or from direct setters.
-3. Every command returns a new state instance; nothing is mutated in place.
+3. An accepted command returns a new state instance; a refused one returns the same instance untouched, so a caller can tell "nothing happened" from "it moved by zero".
 4. `reset` restores the starting placement and default opacity and keeps the grid preference.
-5. The controller is the only writer: widgets read and forward, adapters report.
-6. A camera failure reaches the screen as a coded `AppFailure`, never as generic text, and is logged.
-7. Overlay state survives a screen rebuild and a resume within the session; it is not recreated by a widget.
+5. Lock cannot be bypassed: the state has no public value constructor and no public `copyWith`, so a
+   transformed state can only be reached through the commands above, all of which check the lock. A locked
+   state may hold any placement (position, then lock), but no surface exists that moves it afterwards.
+6. The controller is the only writer: widgets read and forward, adapters report.
+7. A camera failure reaches the screen as a coded `AppFailure`, never as generic text, and is logged.
+8. Overlay state survives a screen rebuild and a resume within the session; it is not recreated by a widget.
 
-Invariants 1 to 4 and 6 are covered by `test/features/trace/` today, except 6, which needs the adapter and a
-fake port. Invariants 5 and 7 become testable with the trace screen.
+Invariants 1 to 5 are covered by `test/features/trace/` today. Invariant 7 needs the adapter and a fake port.
+Invariants 6 and 8 become testable with the trace screen.
+
+Restoring a saved session will need one deliberate, named entry point that builds a state from stored values,
+since the value constructor is private. It is not added now (D-031); when storage lands it is added here
+first, it is the only such constructor, and it is tested against a locked fixture so restore cannot smuggle
+in a bypass.
 
 ## Test obligations still open
 

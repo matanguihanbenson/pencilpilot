@@ -6,11 +6,21 @@ import 'package:flutter/foundation.dart';
 /// only reference and replaces it, so no widget can mutate overlay state behind
 /// the controller's back.
 ///
+/// There is exactly one way to reach a new state, and it is through the guarded
+/// commands below. The value constructor and the field-copy helper are private,
+/// because a public `copyWith` would let any caller assemble a moved state and
+/// label it locked, which defeats the lock. A locked state can still exist at any
+/// placement (that is a snapshot: position the overlay, then lock it), but it
+/// cannot be moved afterwards through this surface.
+///
 /// Scale and rotation are applied about the overlay's centre, which is why
 /// zooming never moves the centre and needs no offset arithmetic.
 @immutable
 class TraceSessionState {
-  const TraceSessionState({
+  /// A fresh, unlocked session at its starting placement.
+  const TraceSessionState() : this._();
+
+  const TraceSessionState._({
     this.offset = Offset.zero,
     this.scale = 1,
     this.rotation = 0,
@@ -51,7 +61,7 @@ class TraceSessionState {
     double rotationDelta = 0,
   }) {
     if (locked) return this;
-    return copyWith(
+    return _copyWith(
       offset: offset + panDelta,
       scale: _clampScale(scale * scaleFactor),
       rotation: rotation + rotationDelta,
@@ -62,7 +72,7 @@ class TraceSessionState {
 
   TraceSessionState setScale(double value) {
     if (locked) return this;
-    return copyWith(scale: _clampScale(value));
+    return _copyWith(scale: _clampScale(value));
   }
 
   TraceSessionState zoomBy(double factor) => applyGesture(scaleFactor: factor);
@@ -71,27 +81,27 @@ class TraceSessionState {
 
   TraceSessionState toggleFlip() {
     if (locked) return this;
-    return copyWith(flipped: !flipped);
+    return _copyWith(flipped: !flipped);
   }
 
   /// Opacity stays adjustable while locked: fading the guide out to check your
   /// own lines is the point of the control, and it cannot move the overlay.
   TraceSessionState setOpacity(double value) {
-    return copyWith(opacity: value.clamp(minOpacity, maxOpacity).toDouble());
+    return _copyWith(opacity: value.clamp(minOpacity, maxOpacity).toDouble());
   }
 
-  TraceSessionState toggleGrid() => copyWith(showGrid: !showGrid);
+  TraceSessionState toggleGrid() => _copyWith(showGrid: !showGrid);
 
-  TraceSessionState toggleLock() => copyWith(locked: !locked);
+  TraceSessionState toggleLock() => _copyWith(locked: !locked);
 
   /// Double-tap and the reset control. Refused while locked, like every other
   /// transform, and it keeps the grid preference because that is a setting.
   TraceSessionState reset() {
     if (locked) return this;
-    return TraceSessionState(showGrid: showGrid);
+    return TraceSessionState._(showGrid: showGrid);
   }
 
-  TraceSessionState copyWith({
+  TraceSessionState _copyWith({
     Offset? offset,
     double? scale,
     double? rotation,
@@ -100,7 +110,7 @@ class TraceSessionState {
     bool? locked,
     bool? showGrid,
   }) {
-    return TraceSessionState(
+    return TraceSessionState._(
       offset: offset ?? this.offset,
       scale: scale ?? this.scale,
       rotation: rotation ?? this.rotation,

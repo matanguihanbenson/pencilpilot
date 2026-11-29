@@ -5,7 +5,7 @@ import 'package:pencilpilot/features/trace/state/trace_session_state.dart';
 
 void main() {
   const initial = TraceSessionState();
-  const locked = TraceSessionState(locked: true);
+  final locked = const TraceSessionState().toggleLock();
 
   group('defaults', () {
     test('a new session is centred, unrotated, unflipped and unlocked', () {
@@ -101,7 +101,15 @@ void main() {
         rotationDelta: math.pi / 2,
       );
 
-      expect(attempt, locked);
+      expect(attempt, same(locked));
+    });
+
+    test('a locked state can hold a placement, it just cannot move from there', () {
+      final placedAndLocked = initial.panBy(const Offset(15, 15)).toggleLock();
+
+      expect(placedAndLocked.offset, const Offset(15, 15));
+      expect(placedAndLocked.locked, isTrue);
+      expect(placedAndLocked.panBy(const Offset(1, 1)), same(placedAndLocked));
     });
 
     test('unlocking restores every gesture', () {
@@ -111,6 +119,40 @@ void main() {
       expect(moved.offset, const Offset(10, 0));
       expect(moved.scale, 1.5);
       expect(moved.rotation, closeTo(0.2, 1e-12));
+    });
+  });
+
+  group('the lock cannot be bypassed', () {
+    test('there is no public copyWith to assemble a moved locked state', () {
+      final locked = const TraceSessionState().toggleLock();
+
+      // Dynamic dispatch on purpose: a static call would not compile if the
+      // member is absent, so this is the only way to assert the surface itself.
+      expect(
+        () => (locked as dynamic).copyWith(offset: const Offset(50, 50)),
+        throwsNoSuchMethodError,
+        reason: 'a public copyWith would let callers move a locked overlay',
+      );
+    });
+
+    test('no command on a locked state produces a different instance', () {
+      final locked = const TraceSessionState().toggleLock();
+
+      final attempts = <TraceSessionState>[
+        locked.panBy(const Offset(1, 1)),
+        locked.setScale(2),
+        locked.zoomBy(2),
+        locked.rotateBy(1),
+        locked.toggleFlip(),
+        locked.applyGesture(
+          panDelta: const Offset(1, 1),
+          scaleFactor: 2,
+          rotationDelta: 1,
+        ),
+        locked.reset(),
+      ];
+
+      expect(attempts, everyElement(same(locked)));
     });
   });
 
@@ -141,9 +183,7 @@ void main() {
     });
 
     test('is refused while locked', () {
-      final reset = locked.reset();
-
-      expect(reset, locked);
+      expect(locked.reset(), same(locked));
     });
 
     test('unlocking then resetting clears the placement', () {
@@ -156,20 +196,25 @@ void main() {
 
   group('value semantics', () {
     test('identical states compare equal and hash alike', () {
-      const a = TraceSessionState(offset: Offset(1, 2), scale: 1.5, opacity: 0.4);
-      const b = TraceSessionState(offset: Offset(1, 2), scale: 1.5, opacity: 0.4);
+      final a = initial.panBy(const Offset(1, 2)).setScale(1.5).setOpacity(0.4);
+      final b = initial.panBy(const Offset(1, 2)).setScale(1.5).setOpacity(0.4);
 
       expect(a, b);
       expect(a.hashCode, b.hashCode);
+      expect(a, isNot(same(b)));
       expect(a, isNot(initial));
     });
 
-    test('copyWith replaces only the named field', () {
-      final changed = initial.copyWith(scale: 2);
+    test('a command leaves every field it does not name alone', () {
+      final changed = initial.setOpacity(0.9);
 
-      expect(changed.scale, 2);
-      expect(changed.opacity, initial.opacity);
+      expect(changed.opacity, 0.9);
       expect(changed.offset, initial.offset);
+      expect(changed.scale, initial.scale);
+      expect(changed.rotation, initial.rotation);
+      expect(changed.flipped, initial.flipped);
+      expect(changed.locked, initial.locked);
+      expect(changed.showGrid, initial.showGrid);
     });
   });
 }

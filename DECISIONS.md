@@ -70,6 +70,12 @@ by D-0xx).
 | D-035 | `TraceSessionController` owns camera intent state (torch, zoom, focus point, preview status, camera failure) as well as overlay state, and a `CameraPort` adapter is the only code that touches the plugin. | Keeps one owner of trace state (D-008) without making the controller depend on hardware, so it stays testable with a fake port. Captured in `TRACE_SESSION_CONTRACT.md`; a screen that keeps its own copy of a contracted field is a bug against it. Locked. |
 | D-036 | Spike evidence lives in `vandraw-copy/phase1-spike-evidence/`, outside the repo, and only conclusions and measurements go into the plan file. | Same rule the research package used: evidence is referenced, not committed, and the repository stays small. Locked. |
 
+### Session 5 - Lock cannot be bypassed (30 Nov 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-037 | `TraceSessionState` exposes only `const TraceSessionState()`; its value constructor and field copy are private, so a state can only change through the guarded commands. | A public `copyWith` let any caller assemble a moved state labelled locked, which defeated the gating that is the class's purpose. Refused commands now return the same instance, so a caller can tell nothing happened. Restoring a stored session will add one named constructor, recorded here first (see `TRACE_SESSION_CONTRACT.md`). Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to
