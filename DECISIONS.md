@@ -62,6 +62,14 @@ by D-0xx).
 | D-032 | Grid spacing and card padding are tokens (`AppSpacing.gridGap`, `AppSpacing.cardPadding`, both 12), and `AppCard` applies the padding and the optional tap. | The card theme carries colour, radius and border but no padding, and it sets margin zero, so without a shared card every grid picks its own spacing. Riv's direction is that the grids inherit spacing the same way they inherit the shape, so both numbers live in the token file and one widget applies them. Locked. |
 | D-033 | Taps are handled inside `AppCard`, not wrapped around it. | Ink has to be clipped to the themed radius; wrapping a Card in an InkWell outside it either loses the clip or duplicates the radius in the caller. Locked. |
 
+### Session 4 - Phase 1 planning artifacts (30 Nov 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-034 | The Phase 1 camera plan is `PHASE_1_CAMERA_SPIKE.md`, and no camera or image package is added until every row of its test matrix has a recorded result. | Riv's instruction, 30 Nov 2026, extending D-021: without a device the package choice would be a guess presented as a spike. Thresholds marked provisional are placeholders the spike replaces with measured values. Locked. |
+| D-035 | `TraceSessionController` owns camera intent state (torch, zoom, focus point, preview status, camera failure) as well as overlay state, and a `CameraPort` adapter is the only code that touches the plugin. | Keeps one owner of trace state (D-008) without making the controller depend on hardware, so it stays testable with a fake port. Captured in `TRACE_SESSION_CONTRACT.md`; a screen that keeps its own copy of a contracted field is a bug against it. Locked. |
+| D-036 | Spike evidence lives in `vandraw-copy/phase1-spike-evidence/`, outside the repo, and only conclusions and measurements go into the plan file. | Same rule the research package used: evidence is referenced, not committed, and the repository stays small. Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to
@@ -76,3 +84,6 @@ by D-0xx).
 - OD-5 (application ID and Play title confirmation) now blocks nothing technically but must be settled
   before any release configuration or store listing work.
 - OD-2, OD-3, OD-4 and OD-6 are untouched by Phase 0 and remain open for riv.
+- OD-7 (test device availability, including an API 26 device), OD-8 (keep-screen-on as a package or a
+  platform channel) and OD-9 (permission explanation and denial copy) are raised by the Phase 1 camera plan
+  and need riv before the spike can produce a decision.

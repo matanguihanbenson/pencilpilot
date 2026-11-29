@@ -137,6 +137,11 @@ Behaviour encoded: pan accumulates; zoom multiplies and clamps to 0.3 to 4.0; ro
 
 Tests: 26 new cases across `test/features/trace/` (state arithmetic, lock gating, reset, value semantics, and the controller through a real provider scope). Suite total 40 passing, analyze clean.
 
+Planning artifacts for the device half: `PHASE_1_CAMERA_SPIKE.md` (14 test rows covering preview, torch,
+zoom, focus, lifecycle, permissions, sustained use, keep-screen-on and low light) and
+`TRACE_SESSION_CONTRACT.md` (the state the controller must own, its commands, its invariants and the
+`CameraPort` boundary). No camera or image package is in `pubspec.yaml` (D-034).
+
 Still open in this phase: camera spike on a real mid-range device, the overlay widget and gesture layer, torch and zoom, keep-screen-on, capture, session resume. Session state is deliberately not serialised yet (D-031).
 
 ## Phase gate status

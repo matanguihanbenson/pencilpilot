@@ -1,0 +1,125 @@
+# TraceSessionController contract
+
+The durable agreement between the trace screen, the camera adapter and `TraceSessionController`. The
+controller is the single owner of trace state (D-008, rules.md section 1). This file states what it owns, what
+it must never own, and the invariants that are tested. A screen that keeps its own copy of any field below is
+a bug against this contract, not a style choice.
+
+Current implementation: `lib/features/trace/state/trace_session_state.dart` (immutable state and all
+arithmetic) and `trace_session_controller.dart` (the Riverpod notifier). Sections marked **planned** describe
+state that arrives with the camera half of Phase 1 and is not in the code yet.
+
+## Boundary
+
+```
+trace screen  ->  reads state, forwards gestures and control taps
+                    |
+                    v
+        TraceSessionController  (owns session state, no hardware)
+                    |
+                    v
+             CameraPort adapter  (owns the plugin, applies intents)
+```
+
+- The controller never holds a plugin object, a `CameraController`, a texture id or a file path.
+- The adapter is the only code that talks to the camera plugin. It reads intents from the controller and
+  reports outcomes back through controller commands, never by mutating state directly.
+- `CameraPort` lives in `lib/features/trace/camera/` while only the trace feature uses a camera. If a second
+  feature needs one, it moves to `lib/core/` in the change that adds the second user (rules.md section 2).
+
+## State the controller must own
+
+Overlay state is implemented now. Camera intent state is planned and lands with the adapter.
+
+| Field | Type | Default | Invariant | Under lock |
+|---|---|---|---|---|
+| `offset` | `Offset` | `Offset.zero` | Free, in logical pixels of the preview viewport | Refused |
+| `scale` | `double` | `1.0` | Clamped to 0.3 to 4.0 (D-030, revisited on device) | Refused |
+| `rotation` | `double` | `0.0` | Radians, accumulates without wrapping | Refused |
+| `flipped` | `bool` | `false` | Horizontal mirror only; the spec lists no vertical flip | Refused |
+| `opacity` | `double` | `0.5` | Clamped to 0.05 to 1.0 | Allowed |
+| `locked` | `bool` | `false` | Freezes the transform layer and hides the gesture layer | Toggled here |
+| `showGrid` | `bool` | `false` | Thirds grid over the overlay, a setting rather than a transform | Allowed |
+| `torchOn` | `bool` | `false` | **Planned.** Requested torch state, not the hardware's actual state | Allowed |
+| `zoom` | `double` | `1.0` | **Planned.** Requested camera zoom factor; the adapter clamps to the device range and reports the applied value back | Allowed |
+| `focusPoint` | `Offset?` | `null` | **Planned.** Normalized 0 to 1 in preview space, or null when focus rests on the default point | Allowed |
+| `preview` | enum | `starting` | **Planned.** `starting`, `ready`, `unavailable`; drives what the screen renders instead of conditional widgets | Read only |
+| `cameraFailure` | `AppFailure?` | `null` | **Planned.** Coded error from the adapter, cleared when a preview becomes ready | Read only |
+
+`torchOn`, `zoom` and `focusPoint` are intents. The controller records what the user asked for; the device
+decides what it can do, and the adapter reports back. This is what keeps the controller testable with a fake
+port and no hardware.
+
+Not owned here: lesson step state. Lesson flow arrives in Phase 4, and when it does it lives in this
+controller as the lesson session, never in a widget (rules.md section 1). It is called out now so nobody
+adds a second session object later.
+
+Not persisted yet (D-031). The resume record from spec Section 10 lands with the storage choice in Phase 2,
+serialising this same state rather than a parallel copy.
+
+## Commands
+
+Implemented in `TraceSessionController` today:
+
+| Command | Effect | Guarded |
+|---|---|---|
+| `applyGesture({panDelta, scaleFactor, rotationDelta})` | One update from a two-finger gesture, composed in one place | Returns unchanged state when locked |
+| `panBy(delta)` | Adds to `offset` | Locked |
+| `setScale(value)` | Sets `scale`, clamped | Locked |
+| `zoomBy(factor)` | Multiplies `scale`, clamped | Locked |
+| `rotateBy(radians)` | Adds to `rotation` | Locked |
+| `toggleFlip()` | Mirrors horizontally | Locked |
+| `setOpacity(value)` | Sets `opacity`, clamped | Always allowed |
+| `toggleGrid()` | Shows or hides the thirds grid | Always allowed |
+| `toggleLock()` | Flips `locked` | Always allowed |
+| `reset()` | Clears offset, scale, rotation, flip and opacity, keeps `showGrid` | Locked |
+
+Planned, added with the adapter:
+
+| Command | Effect | Guarded |
+|---|---|---|
+| `setTorch(bool)` | Records the request, adapter applies it | Always allowed |
+| `setZoom(double)` | Records the requested factor, adapter applies and reports the clamped value | Always allowed |
+| `focusAt(Offset)` | Records a normalized focus point, adapter applies it | Always allowed |
+| `reportPreviewStarted()` | Sets `preview` to ready and clears `cameraFailure` | Adapter only |
+| `reportCameraFailure(AppFailure)` | Sets `preview` to unavailable with a coded error, logged through `AppLog` | Adapter only |
+
+Every mutation replaces the state with a new instance, so a rebuild happens only when something changed.
+
+## Gesture arithmetic rules
+
+- Units: offsets in logical pixels, rotation in radians, scale as a multiplier.
+- Scale and rotation are applied about the overlay's centre, which is why zooming never needs offset
+  arithmetic. The widget must therefore compose `translate(offset)`, then `rotate`, then `scale`, all about
+  the centre. Scaling about a corner instead will drift against these rules.
+- Lock gating lives in the state functions, not in the widgets, so no caller can route around it.
+- There is exactly one clamp for scale and one for opacity.
+
+## Invariants to test
+
+1. A locked session refuses pan, scale, rotation, flip, gesture updates and reset, and allows opacity, grid,
+   torch, zoom and focus.
+2. Scale and opacity never leave their ranges, from gestures or from direct setters.
+3. Every command returns a new state instance; nothing is mutated in place.
+4. `reset` restores the starting placement and default opacity and keeps the grid preference.
+5. The controller is the only writer: widgets read and forward, adapters report.
+6. A camera failure reaches the screen as a coded `AppFailure`, never as generic text, and is logged.
+7. Overlay state survives a screen rebuild and a resume within the session; it is not recreated by a widget.
+
+Invariants 1 to 4 and 6 are covered by `test/features/trace/` today, except 6, which needs the adapter and a
+fake port. Invariants 5 and 7 become testable with the trace screen.
+
+## Test obligations still open
+
+- A fake `CameraPort` that records applied intents, proving the adapter applies torch, zoom and focus in the
+  order the controller requested them and mirrors back clamped values.
+- Adapter failure mapping: plugin error to `AppFailure` with a code, a cause and a fix.
+- Lifecycle: camera releases on background and the session state is unchanged on resume.
+- Screen-level check that no widget keeps its own state copy, which is the real guard for invariant 5.
+
+## Open questions for the device spike
+
+- Whether `zoom` should be a factor or a step index. The adapter reports the device range, so the contract
+  keeps a factor and lets the control map steps onto it.
+- Whether `focusPoint` should also carry an exposure point. The spec says tap to adjust focus and exposure, so
+  the default is that one tap sets both; the spike confirms whether devices need them separated.
