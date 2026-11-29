@@ -1,0 +1,106 @@
+# Phase 0 build report - Scaffold
+
+Session 1, 30 Nov 2026. Written to the format required by spec Section 15.
+
+## What was built
+
+**Repo instruction files** (verbatim from Appendices A, B and C, then kept current):
+
+- `AGENTS.md`, `rules.md`, `DECISIONS.md`. DECISIONS.md carries the appendix table unchanged plus a
+  session log with D-016 to D-021 for the choices this phase had to make.
+
+**Structure** (spec Section 11):
+
+```
+lib/
+  main.dart                      composition only
+  app/
+    app.dart                     MaterialApp, theme wiring, toast host mount
+    app_shell.dart               four bottom-navigation destinations
+    router.dart                  closed route inventory + route table
+    theme/app_colors.dart        palette, radii, spacing, durations
+    theme/app_theme.dart         the one theme
+  core/
+    errors/app_error_code.dart   catalogue of 11 named errors with user copy and log detail
+    errors/app_failure.dart      failure type that carries a catalogue code
+    logging/app_log.dart         local logging, every shown error logged by code
+    flags/feature_flags.dart     the single flag file (empty by design)
+  shared/
+    toast/toast_message.dart     message model with optional Undo action
+    toast/toast_queue.dart       the one toast system (Riverpod notifier)
+    toast/toast_host.dart       host mounted above the navigator
+    widgets/phase_placeholder.dart  renders not-yet-built destinations
+  features/                      home, library, trace, lessons, outline, gallery,
+                                 paywall, settings, content (folders only, later phases)
+assets/                          templates, lessons, voice, icons (folders only) + fonts/Inter
+test/                            mirrors lib/: app, core/errors, shared/toast
+integration_test/                empty until flows A-F are built
+.github/workflows/ci.yml         analyze + test on the pinned Flutter version
+```
+
+**Pinned toolchain and packages** (rules.md section 5): Flutter 3.47.7 stable, Dart 3.13.5, exact `sdk`
+and `flutter` constraints in `pubspec.yaml`, `flutter_riverpod` 3.5.0, `flutter_lints` 6.0.0, lockfile
+committed. No other dependency is present.
+
+**Theme** (spec Section 13): charcoal scaffolding with warm paper content areas, one pencil-amber accent,
+Inter bundled as a variable font with its OFL licence, a single radius and spacing scale.
+
+**Routing**: one route table covering the complete Section 3 inventory (home, settings, template detail,
+trace session, lesson player, outline studio, paywall), unknown routes resolving to a placeholder instead
+of dead ending. No deep links, no routing package (D-018).
+
+**Toast system**: one queue and one host, success/error/info kinds, an action slot used by Undo, a
+three-toast cap, auto-dismiss (4 s, 6 s for errors), and a `runAction` path that fires then closes.
+Features will call it; none may build their own.
+
+**Error catalogue**: all eleven named v1 errors, each with title, what happened, what it means, what to do,
+and a log detail string, each with a stable `PP-AREA-NNN` code.
+
+**CI**: GitHub Actions workflow running `flutter pub get`, `flutter analyze`, `flutter test` on Flutter
+3.47.7.
+
+## What was tested, and how
+
+| Check | Command | Result |
+|---|---|---|
+| Static analysis | `flutter analyze` | clean, no issues |
+| Test suite | `flutter test` | 16 passed, 0 failed |
+| App boot (widget test) | included above | shell renders, four destinations present, tab switch works |
+| Toast behaviour | included above | queue cap, dismiss, Undo, auto-dismiss, host rendering |
+| Error catalogue integrity | included above | all 11 codes present, all fields non-empty, no em dashes, no generic failure text, unique codes |
+| Route table | included above | every named route resolves, unknown route resolves |
+
+Not run in this phase: any device or emulator test, camera, billing, storage, integration flows A-F,
+and the CI workflow itself (the file is in place; it has not executed on a hosted runner yet).
+
+## What failed, and what was done about it
+
+- `flutter pub get` accepted the exact SDK pins on first run; Flutter then appended `exclude` paths for
+  `build/` and platform folders to `analysis_options.yaml`, which was kept.
+- One analyzer finding (`prefer_const_constructors` on the snack bar theme) was fixed in the theme.
+- One test assertion failed: the code-format test allowed 3 to 4 letter areas while `PP-DB-001` uses two.
+  The assertion was corrected to 2 to 4. The catalogue code was not renamed to fit the test.
+
+## Shared utilities created
+
+`ToastQueue` + `ToastHost` + `ToastMessage` (one feedback path), `AppErrorCode` + `AppErrorDefinition` +
+`AppFailure` (one error path), `AppLog` (one logging path), `AppTheme` + `AppColors` tokens (one visual
+system), `AppRouter` + `AppRoutes` (one navigation path), `FeatureFlags` (one flag file).
+
+## Duplications found and removed
+
+The earlier scaffold from the superseded specification was deleted before this phase began: its models,
+procedural template art, trace session controller and preferences store were removed so the repo contains
+exactly one architecture. Nothing from it was carried forward.
+
+## Open decisions surfaced
+
+- OD-5 (application ID and Play title confirmation) is untouched and is now the only release-blocking open
+  decision for configuration work; the scaffold keeps `com.pencilpilot.pencilpilot` and does not treat it
+  as final (D-020).
+- OD-1, OD-2, OD-3, OD-4 and OD-6 remain open and untouched by this phase.
+
+## Phase gate status
+
+Phase 0's deliverables are present and its checks pass. Per rules.md section 10 this is reported as what
+it is: analyze clean and 16 tests passing, not a device-verified phase.

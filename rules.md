@@ -1,0 +1,124 @@
+# rules.md - PencilPilot
+The single durable rule set for this repo. Read in full
+before writing code, in every phase. If this file and
+the full spec disagree, the spec wins and this file is
+corrected in the same change. New durable rules are
+added here in the change that settles them.
+
+## 1. DRY - one implementation per behaviour
+- Before writing a function, widget, controller or
+  pipeline, search the codebase for one that does it.
+  If it exists, reuse or extend it. Never write a second.
+- If two implementations of one behaviour exist, delete
+  one and point all callers at the survivor.
+- When fixing a bug, search for the same logic elsewhere.
+  Eliminate the duplicate first, then fix once.
+- Named single implementations: TraceSessionController
+  (all overlay state), the outline conversion pipeline,
+  the toast system, the soft-delete query helper, the
+  billing client.
+- The build report lists every duplication found and
+  removed, and every shared utility created.
+
+## 2. Modular structure
+- Feature-first folders under lib/features/. A feature
+  owns its screens, state and tests. A feature never
+  imports another feature's folder.
+- Shared needs move to lib/core/ (services) or
+  lib/shared/ (widgets). A widget used by two features
+  lives in shared/, never copied into both.
+- Presentation renders state and forwards actions only.
+  Data access lives in repositories. Business rules live
+  in controllers, never in widgets.
+- A file does one job. If it starts doing two, split it.
+- New content is data (packs), not code. New features
+  are new folders, not edits spread across old ones.
+
+## 3. Comments
+- A comment explains why, not what. Rename first; comment
+  only if the why is still not obvious.
+- No comment that restates the code. No file-header
+  summaries. No commented-out code - delete it, git
+  keeps history. No TODO or FIXME without an owner and
+  a condition. Update or delete a comment in the same
+  change as its code.
+
+## 4. Workarounds - root cause first
+- Find the root cause before any fix. Timing hacks,
+  forced rebuilds and artificial delays are last resorts.
+- A workaround ships only with a note stating: the root
+  cause, why this workaround, what the proper fix is,
+  and when to revisit. No note, no merge.
+- Never copy a workaround to another place unless the
+  root cause is proven identical there.
+
+## 5. Version pinning
+- Flutter, Dart and every package are pinned to exact
+  versions. The lockfile is committed. Never depend on
+  an unpinned or end-of-life line.
+- At the start of every phase, check for security
+  releases on the pinned lines and apply them first.
+- A package is adopted only if maintained and licence-
+  compatible, after any spike the spec requires. Every
+  adoption is recorded in DECISIONS.md with the rejected
+  alternative.
+
+## 6. Data and lifecycle
+- Every record type covers add, view, edit, soft-delete
+  and restore. Soft delete is a deletedAt timestamp;
+  normal queries exclude it through the one shared
+  helper. Permanent deletion happens only on the
+  30-day expiry or an explicit confirmed action.
+- Deleting a record never silently redirects a link.
+  A drawing keeps its own saved image even if its
+  template is removed from a pack.
+- Migrations are versioned and tested against the
+  previous release's fixture before any release build.
+
+## 7. Errors
+- Every error has a code in the core/errors catalogue,
+  a cause and a fix. The user sees plain language: what
+  happened, what it means, what to do next. The log
+  keeps the full detail. Every shown error is logged.
+- Generic failure text is forbidden anywhere in the app.
+
+## 8. Privacy and permissions
+- Permissions are requested in context, at the moment
+  of use, with a one-sentence explanation first. Denial
+  never dead-ends a flow.
+- Camera frames and user photos never leave the device
+  in v1. No account, no ads, no data sale, ever, without
+  a new recorded decision.
+
+## 9. Copy and feedback
+- No em-dashes in user-facing copy. American English.
+  Never invent copy; flag missing copy as an open
+  decision. Free and Pro states are always labelled in
+  text, never by colour alone.
+- One toast system. Every mutation shows success or
+  error feedback. Delete toasts offer Undo.
+
+## 10. QA and reporting
+- The spec's 20 QA gates run on real devices, including
+  a mid-range device at the minimum OS. Emulator-only
+  results do not count for camera, performance or
+  billing gates.
+- Report per phase: what was built, tested and failed,
+  gates pass/fail, duplications removed, shared
+  utilities created, versions installed, analyse and
+  test results. Never claim done on a failed gate.
+- Do not push or publish. Riv publishes to Google Play.
+
+## 11. Logic reuse from researched apps
+- Common-pattern logic may be reused where necessary,
+  never wholesale: overlay transform, opacity, lock and
+  zoom, edge detection, lesson step state, and patterns
+  like them.
+- Never copy code verbatim. Never lift a whole file or
+  function as-is. Reimplement in our own Flutter code,
+  in our own structure and words.
+- Never reuse assets, artwork, lesson content, voice,
+  text or branding, under any circumstances.
+- Every reuse is recorded in DECISIONS.md in the session
+  it happens: what logic, where it came from, and why
+  reuse was necessary.

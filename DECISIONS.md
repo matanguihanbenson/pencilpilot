@@ -1,0 +1,51 @@
+# DECISIONS.md - PencilPilot
+
+Created verbatim from the PencilPilot Full Spec, Appendix C, then kept current. New entries go below the
+appendix table, with the next free ID, one sentence, the reason, and a status (Locked, Open, or Superseded
+by D-0xx).
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-001 | Product name is PencilPilot. | Chosen by riv 30 Nov 2026. Pencil + pilot says drawing and guided. No exact Play match found; trademark check still required. Locked. |
+| D-002 | Clean-room build. No content, code or branding from the researched app. | Legal safety and store policy. The REA spec is the research record. Locked; logic-reuse boundary clarified in D-015. |
+| D-003 | Flutter, Android first, iOS later from the same codebase. | One codebase, riv's stated stack for side-hustle apps. Locked. |
+| D-004 | Draw-first onboarding: one level pick, then tracing. Personalisation after the first drawing. | Research showed users resent a long pre-draw survey. Locked. |
+| D-005 | Free tier includes full lessons and real photo conversion; Pro sells library size and packs. | Generosity is the market opening; an early hard paywall was the top complaint theme. Locked in principle; allowance is OD-2. |
+| D-006 | Photo-to-outline runs on-device. No server processing in v1. | Offline promise, zero backend cost, one-sentence privacy story. Locked. |
+| D-007 | No account and no backend in v1. Local-first storage. | Keeps the side hustle lean and passive. Locked for v1. |
+| D-008 | One overlay controller owns all trace state. | The overlay is the most bug-prone surface; single ownership is the DRY rule applied where it matters most. Locked. |
+| D-009 | No AR framework in v1. | The paper is real and the phone is propped; lock plus gestures cover the job without AR cost or fragility. Revisit only on device evidence. Locked. |
+| D-010 | Soft delete with 30-day restore for drawings and user templates. | Matches the full-lifecycle rule used across pr-axis products. Locked. |
+| D-011 | Design base is charcoal with a single pencil-amber accent; type is Inter. | pr-axis house base, suited to camera use; one accent keeps the system disciplined. Locked for v1. |
+| D-012 | No ads in v1. Subscription is the only revenue. | Ads would undercut the trust positioning that is the product's edge. Locked for v1. |
+| D-013 | State management, camera package, storage library and conversion pipeline are chosen by Phase 0-2 spikes. | Chosen on device evidence, not preference; each choice logged here with its rejected alternative. Open until the spikes run. |
+| D-014 | Paper-craft mode is Later, designed by us if built. | Research suggested demand, but it is not needed to prove v1. Deferred, not rejected. |
+| D-015 | Common-pattern logic may be reused where necessary, reimplemented in our own Flutter code; never verbatim code, whole files or functions, and never any content or branding. Each reuse is logged here with its reason. | Riv's clarification, 30 Nov 2026. Examples in scope: overlay transform, opacity, lock, zoom, edge detection, lesson step state. Locked. |
+
+## Session log
+
+### Session 1 - Phase 0 scaffold (30 Nov 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-016 | Flutter is pinned at 3.47.7 stable, Dart 3.13.5, with every package pinned to an exact version in `pubspec.yaml` and the lockfile committed. | Spec Phase 0 requires the exact Flutter version pinned and recorded. `environment` in `pubspec.yaml` now carries exact `sdk` and `flutter` constraints. Locked until a phase deliberately upgrades, which is recorded here first. |
+| D-017 | State management is Riverpod (`flutter_riverpod` 3.5.0), used by every feature. | Phase 0 must choose one approach for the whole app (spec Section 12). Riverpod chosen over Bloc because it gives compile-safe providers with no boilerplate event/state classes, keeps controllers testable without a widget tree, and its `Notifier` fits the "one controller per feature" rule directly. Rejected alternative: `flutter_bloc`, which would add an event class per interaction for no benefit at this size. Locked; mixing state systems is a failed review. |
+| D-018 | Routing uses Flutter's own named routes through one route table (`lib/app/router.dart`), not a routing package. | v1 has no deep links and no nested navigation beyond a four-destination shell (spec Section 3), so a package would add a dependency without earning it. Rejected alternative: `go_router`, reconsidered only if deep links or nested shell routes become a recorded requirement. Locked for v1. |
+| D-019 | Inter is bundled as a variable font (`assets/fonts/Inter-Variable.ttf`, SIL OFL, licence file shipped beside it). | Spec Section 13 requires Inter bundled, not fetched at runtime. A variable file keeps one asset for all weights. If a target platform renders weights incorrectly, static weights are added in a later change and logged here. Locked. |
+| D-020 | Application ID stays `com.pencilpilot.pencilpilot` for the scaffold and is **not** treated as final. | Spec Section 17 says the application ID is chosen in Phase 0, but OD-5 reserves the choice and the Play title check to riv, and it is permanent once published. Recorded as Open pending OD-5 rather than guessed. |
+| D-021 | Phase 0 adds no camera, image, storage or billing packages, and no third-party toast or routing package. | Those choices belong to Phase 1 and Phase 2 spikes (D-013), and Phase 0 stays honest about what it proves. Locked until the spikes run. |
+
+## Phase 0 build notes
+
+- Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to
+  later phases; the shell and the flow routes are registered so navigation is real, not implied.
+- `lib/shared/widgets/phase_placeholder.dart` renders the not-yet-built destinations. It exists so the
+  scaffold can be run and inspected without inventing product screens or copy.
+- Copy in this phase is limited to the screen names listed in spec Section 3 plus meta scaffolding text.
+  Any real user-facing copy arrives with the phase that builds the screen, or as an open decision.
+
+## Open decisions surfaced by this session
+
+- OD-5 (application ID and Play title confirmation) now blocks nothing technically but must be settled
+  before any release configuration or store listing work.
+- OD-2, OD-3, OD-4 and OD-6 are untouched by Phase 0 and remain open for riv.

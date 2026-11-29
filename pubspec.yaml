@@ -1,0 +1,35 @@
+name: pencilpilot
+description: "PencilPilot - pick a picture, trace it, hold a real drawing."
+publish_to: 'none'
+
+# Every version here is exact on purpose: rules.md section 5 forbids unpinned lines
+# and the build spec pins Flutter at Phase 0. Upgrades are a recorded decision.
+version: 0.1.0+1
+
+environment:
+  sdk: 3.13.5
+  flutter: 3.47.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: 3.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/templates/
+    - assets/lessons/
+    - assets/voice/
+    - assets/icons/
+
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
