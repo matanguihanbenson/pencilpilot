@@ -157,6 +157,14 @@ session resume. Session state is deliberately not serialised yet (D-031).
 
 ### Phase 1 review pass - overlay and gesture layer
 
+A later report against the spec caught one real defect: `TraceOverlay` listed the thirds grid first in its
+stack, so the template painted over the guides, and at the default placement it covered none of them. The
+grid is now the last child and paints above the template, matching the contract's "third grid over the
+overlay". The regression test renders the stage to pixels through a `RepaintBoundary` in the harness, with an
+opaque black template scaled past the third line, and requires guide colour on the line and black beside it;
+a 0.5 opacity template would have shown either order, so opacity is set to 1 in the test. Confirmed to fail
+with the old order and pass with the new one.
+
 Read back against `TRACE_SESSION_CONTRACT.md`. The four widgets needed no change: the stage's backdrop
 parameter, the translate-rotate-scale composition, the locked layer building no detector and the grid taking
 no pointer all match the contract, and nothing in them is unused. The tests did need work.

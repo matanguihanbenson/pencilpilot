@@ -146,7 +146,8 @@ in a bypass.
 - Lifecycle: camera releases on background and the session state is unchanged on resume.
 
 Done: every visual value is driven from the controller by the overlay tests (rects for pan, scale and
-rotation, the flip through an off-centre mark, opacity, and a grid that stays fixed while the overlay moves),
+rotation, the flip through an off-centre mark, opacity, a grid that stays fixed while the overlay moves, and
+one that reads the stage's rendered pixels to show the guides paint over the template rather than under it),
 and the gesture test above proves a controller reset reaches the screen, so no widget keeps its own copy.
 
 ## Open questions for the device spike

@@ -9,6 +9,11 @@ import 'trace_grid.dart';
 /// then scale, all about the centre, with the horizontal flip folded into the
 /// scale matrix. Scaling about a corner instead would drift against the tested
 /// arithmetic, so the order is not an implementation detail.
+///
+/// The thirds grid is the last child of the stack, so it paints over the
+/// template. It is a guide for judging the template's proportions, so any line
+/// the template covered would be useless, and once the overlay is zoomed in it
+/// covers most of them.
 class TraceOverlay extends ConsumerWidget {
   const TraceOverlay({super.key, required this.template});
 
@@ -21,7 +26,6 @@ class TraceOverlay extends ConsumerWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (session.showGrid) const TraceGrid(),
         Center(
           child: Transform.translate(
             offset: session.offset,
@@ -39,6 +43,7 @@ class TraceOverlay extends ConsumerWidget {
             ),
           ),
         ),
+        if (session.showGrid) const TraceGrid(),
       ],
     );
   }
