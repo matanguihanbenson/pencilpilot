@@ -18,29 +18,71 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="PencilPilot - pick a picture, trace it, hold a real drawing.">
+  <meta name="theme-color" content="#191612">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="pencilpilot">
+  <meta name="apple-mobile-web-app-title" content="PencilPilot">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>pencilpilot</title>
+  <title>PencilPilot</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    /* The engine takes a moment to boot, and the browser's default page is
+       white. Painting the app's own charcoal immediately means the user never
+       sees a blank sheet that looks like a broken app. */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #191612;
+    }
+
+    #boot-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      background-color: #191612;
+      color: #F7F2E7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+    }
+
+    #boot-shell .spinner {
+      width: 28px;
+      height: 28px;
+      border: 2px solid rgba(247, 242, 231, 0.24);
+      border-top-color: #E8A33D;
+      border-radius: 50%;
+      animation: boot-spin 0.9s linear infinite;
+    }
+
+    @keyframes boot-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #boot-shell .spinner { animation-duration: 3s; }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="boot-shell" aria-hidden="true">
+    <div class="spinner"></div>
+    <div>PencilPilot</div>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

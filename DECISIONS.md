@@ -76,6 +76,13 @@ by D-0xx).
 |---|---|---|
 | D-037 | `TraceSessionState` exposes only `const TraceSessionState()`; its value constructor and field copy are private, so a state can only change through the guarded commands. | A public `copyWith` let any caller assemble a moved state labelled locked, which defeated the gating that is the class's purpose. Refused commands now return the same instance, so a caller can tell nothing happened. Restoring a stored session will add one named constructor, recorded here first (see `TRACE_SESSION_CONTRACT.md`). Locked. |
 
+### Session 6 - Web boot shell (30 Nov 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-038 | The web page paints the app's charcoal with the PencilPilot wordmark and a spinner before Flutter boots, and `web/flutter_bootstrap.js` removes that shell on the engine's `flutter-first-frame` event, with a 1.5 s fallback timer after `runApp()` resolves. | The template page was white, so every second the engine spent booting (several minutes in a debug DDC build) looked like a broken app. Removing the shell when `runApp()` returns is wrong, because that returns before a frame is painted. The timer is a workaround for an engine that might not dispatch the event, with the note kept in the file. Locked. |
+| D-039 | `web/index.html` and `web/manifest.json` carry the product name, the pubspec description and the charcoal theme and background colours instead of the Flutter template defaults. | The install splash was Flutter blue and the metadata said "A new Flutter project.", both of which are template copy that would have shipped. Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to

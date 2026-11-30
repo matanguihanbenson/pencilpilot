@@ -144,6 +144,16 @@ zoom, focus, lifecycle, permissions, sustained use, keep-screen-on and low light
 
 Still open in this phase: camera spike on a real mid-range device, the overlay widget and gesture layer, torch and zoom, keep-screen-on, capture, session resume. Session state is deliberately not serialised yet (D-031).
 
+## Web target
+
+The web build is a development and preview convenience, not a v1 shipping target (Android first, D-003). It
+rendered correctly but the page was white until Flutter painted, which read as a broken app during the slow
+debug boot. `web/index.html` now paints a charcoal boot shell with the wordmark and a spinner, `web/flutter_bootstrap.js` removes it on the engine's first frame (with a fallback timer), and the page and
+manifest carry the product name and charcoal colours instead of the template defaults (D-038, D-039).
+
+Checked: `flutter build web --release` succeeds, the served page renders the shell app, and the built
+`index.html` and `flutter_bootstrap.js` contain the shell and the first-frame listener.
+
 ## Phase gate status
 
 Phase 0's deliverables are present and its checks pass. Per rules.md section 10 this is reported as what
