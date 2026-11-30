@@ -140,18 +140,41 @@ Behaviour encoded: pan accumulates; zoom multiplies and clamps to 0.3 to 4.0; ro
 | `lib/features/trace/widgets/trace_gesture_layer.dart` | Gesture detector that exists only while unlocked and forwards pan, scale and rotation deltas to the controller. Double tap resets. |
 | `lib/features/trace/widgets/trace_grid.dart` | Thirds guides, ignored by the pointer. |
 
-Tests: 45 cases across `test/features/trace/`: state arithmetic, lock gating, reset and value semantics; the
-controller through a real provider scope; nine overlay tests that assert the rendered rect for pan, scale,
-rotation and the translate-outside-scale order; and ten gesture tests for drag, pinch in and out, the clamp
-boundary, rotation, double-tap reset, locked input and the layer holding no state of its own. Suite total 66
-passing, analyze clean.
+Tests: 46 cases across `test/features/trace/`: state arithmetic, lock gating, reset and value semantics; the
+controller through a real provider scope; ten overlay tests that assert the rendered rect for pan, scale and
+rotation, the translate-outside-scale and translate-outside-rotation order, a flip read through an off-centre
+mark, and a grid that stays fixed while the overlay moves; and ten gesture tests for drag, pinch in and out,
+the clamp boundary, rotation, double-tap reset, locked input, unlocking, and a controller reset reaching the
+screen. Suite total 67 passing, analyze clean.
 
 Planning artifacts for the device half: `PHASE_1_CAMERA_SPIKE.md` (14 test rows covering preview, torch,
 zoom, focus, lifecycle, permissions, sustained use, keep-screen-on and low light) and
 `TRACE_SESSION_CONTRACT.md` (the state the controller must own, its commands, its invariants and the
 `CameraPort` boundary). No camera or image package is in `pubspec.yaml` (D-034).
 
-Still open in this phase: camera spike on a real mid-range device, the overlay widget and gesture layer, torch and zoom, keep-screen-on, capture, session resume. Session state is deliberately not serialised yet (D-031).
+Still open in this phase: camera spike on a real mid-range device, torch and zoom, keep-screen-on, capture,
+session resume. Session state is deliberately not serialised yet (D-031).
+
+### Phase 1 review pass - overlay and gesture layer
+
+Read back against `TRACE_SESSION_CONTRACT.md`. The four widgets needed no change: the stage's backdrop
+parameter, the translate-rotate-scale composition, the locked layer building no detector and the grid taking
+no pointer all match the contract, and nothing in them is unused. The tests did need work.
+
+- Proved the remaining half of the order claim. Translation was only shown to sit outside scale; nothing
+  showed it sits outside rotation, so `translate(offset), then rotate, then scale` was partly assumed. The
+  new case rotates a quarter turn and pans 40px, which puts the template at 215,150 only if the pan stays in
+  stage pixels (a pan rotated with the template would land at 175,190).
+- Replaced the flip check that scanned ancestor `Transform` matrices for a negative x scale with one that
+  renders an off-centre mark on the template and asserts it crosses to the other edge. The matrix scan
+  asserted the shape of the implementation; the mark asserts what the user sees, and it is what the harness
+  `template` parameter existed for and never used.
+- Replaced the gesture test that re-pumped the stage and compared the session to itself, which could not fail
+  for a widget that cached the transform. It now drags, then resets through the controller and asserts the
+  rendered rect back at its start.
+- Dropped a rotation bound of `pi` that a quarter-turn gesture cannot approach, and corrected a pan test name
+  that claimed to show scaling while running at scale 1. The grid test now also pins the guide to the stage
+  across a pan, so `TraceGrid` is proven to be a setting rather than part of the transform.
 
 ## Web target
 

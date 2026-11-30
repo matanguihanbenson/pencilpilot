@@ -17,7 +17,7 @@ void main() {
     );
   });
 
-  testWidgets('pan translates by the offset without scaling it', (tester) async {
+  testWidgets('pan translates by the offset in stage pixels', (tester) async {
     final ref = await pumpTraceStage(tester);
     ref.read(traceSessionProvider.notifier).panBy(const Offset(40, 30));
     await tester.pump();
@@ -26,16 +26,6 @@ void main() {
       tester.getRect(find.byKey(templateKey)),
       rectMoreOrLessEquals(const Rect.fromLTWH(190, 205, 100, 50)),
     );
-  });
-
-  testWidgets('scale grows about the centre and leaves the centre put', (tester) async {
-    final ref = await pumpTraceStage(tester);
-    ref.read(traceSessionProvider.notifier).setScale(2);
-    await tester.pump();
-
-    final rect = tester.getRect(find.byKey(templateKey));
-    expect(rect, rectMoreOrLessEquals(const Rect.fromLTWH(100, 150, 200, 100)));
-    expect(rect.center, offsetMoreOrLessEquals(stageCentre));
   });
 
   testWidgets('translation stays outside scale, so pan is not multiplied', (tester) async {
@@ -52,6 +42,31 @@ void main() {
     );
   });
 
+  testWidgets('translation stays outside rotation, so pan is not turned', (tester) async {
+    final ref = await pumpTraceStage(tester);
+    final controller = ref.read(traceSessionProvider.notifier);
+    controller.rotateBy(math.pi / 2);
+    controller.panBy(const Offset(40, 0));
+    await tester.pump();
+
+    // Translation applied inside the rotation would turn this pan onto the y
+    // axis, which would put the 50x100 footprint at 175,190 instead.
+    expect(
+      tester.getRect(find.byKey(templateKey)),
+      rectMoreOrLessEquals(const Rect.fromLTWH(215, 150, 50, 100)),
+    );
+  });
+
+  testWidgets('scale grows about the centre and leaves the centre put', (tester) async {
+    final ref = await pumpTraceStage(tester);
+    ref.read(traceSessionProvider.notifier).setScale(2);
+    await tester.pump();
+
+    final rect = tester.getRect(find.byKey(templateKey));
+    expect(rect, rectMoreOrLessEquals(const Rect.fromLTWH(100, 150, 200, 100)));
+    expect(rect.center, offsetMoreOrLessEquals(stageCentre));
+  });
+
   testWidgets('rotation turns the template about the centre', (tester) async {
     final ref = await pumpTraceStage(tester);
     ref.read(traceSessionProvider.notifier).rotateBy(math.pi / 2);
@@ -63,19 +78,38 @@ void main() {
     expect(rect.center, offsetMoreOrLessEquals(stageCentre));
   });
 
-  testWidgets('horizontal flip mirrors through the scale matrix', (tester) async {
-    final ref = await pumpTraceStage(tester);
+  testWidgets('horizontal flip mirrors the template about its centre', (tester) async {
+    const markKey = ValueKey('template-mark');
+    final ref = await pumpTraceStage(
+      tester,
+      template: const ColoredBox(
+        key: templateKey,
+        color: Colors.white,
+        child: SizedBox(
+          width: 100,
+          height: 50,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(key: markKey, width: 20, height: 50),
+          ),
+        ),
+      ),
+    );
 
-    Iterable<Transform> transforms() => tester.widgetList<Transform>(
-          find.ancestor(of: find.byKey(templateKey), matching: find.byType(Transform)),
-        );
-
-    expect(transforms().any((transform) => transform.transform.storage[0] < 0), isFalse);
+    // A mark on the template's left edge, so a mirror moves it to the right
+    // edge instead of leaving a symmetric rect looking unchanged.
+    expect(
+      tester.getRect(find.byKey(markKey)),
+      rectMoreOrLessEquals(const Rect.fromLTWH(150, 175, 20, 50)),
+    );
 
     ref.read(traceSessionProvider.notifier).toggleFlip();
     await tester.pump();
 
-    expect(transforms().any((transform) => transform.transform.storage[0] < 0), isTrue);
+    expect(
+      tester.getRect(find.byKey(markKey)),
+      rectMoreOrLessEquals(const Rect.fromLTWH(230, 175, 20, 50)),
+    );
     expect(tester.getRect(find.byKey(templateKey)).center, offsetMoreOrLessEquals(stageCentre));
   });
 
@@ -94,7 +128,7 @@ void main() {
     expect(opacityOf().opacity, 0.9);
   });
 
-  testWidgets('the thirds grid is off by default and toggles on', (tester) async {
+  testWidgets('the thirds grid toggles on and stays fixed while the overlay moves', (tester) async {
     final ref = await pumpTraceStage(tester);
     expect(find.byType(TraceGrid), findsNothing);
 
@@ -102,6 +136,15 @@ void main() {
     await tester.pump();
 
     expect(find.byType(TraceGrid), findsOneWidget);
+    expect(tester.getRect(find.byType(TraceGrid)), rectMoreOrLessEquals(Offset.zero & stageSize));
+
+    ref.read(traceSessionProvider.notifier).panBy(const Offset(40, 30));
+    await tester.pump();
+
+    // A guide for the whole stage is a setting, so it must not travel with the
+    // transform the way the template does.
+    expect(tester.getRect(find.byType(TraceGrid)), rectMoreOrLessEquals(Offset.zero & stageSize));
+    expect(tester.getRect(find.byKey(templateKey)).left, greaterThan(150));
   });
 
   testWidgets('the backdrop fills the stage under the overlay', (tester) async {

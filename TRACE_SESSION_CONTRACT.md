@@ -128,8 +128,10 @@ Every mutation replaces the state with a new instance, so a rebuild happens only
 8. Overlay state survives a screen rebuild and a resume within the session; it is not recreated by a widget.
 
 Invariants 1 to 6 are covered by `test/features/trace/` today: the state and controller tests cover 1 to 5,
-and the gesture layer covers 6 by rebuilding the stage and finding the session untouched. Invariant 7 needs
-the adapter and a fake port. Invariant 8 needs the trace screen with its real camera lifecycle.
+and invariant 6 by driving a real drag and then resetting through the controller, which puts the rendered
+template back at its starting rect. A widget or gesture layer holding its own copy of the transform would
+have left it where the gesture put it. Invariant 7 needs the adapter and a fake port. Invariant 8 needs the
+trace screen with its real camera lifecycle.
 
 Restoring a saved session will need one deliberate, named entry point that builds a state from stored values,
 since the value constructor is private. It is not added now (D-031); when storage lands it is added here
@@ -143,9 +145,9 @@ in a bypass.
 - Adapter failure mapping: plugin error to `AppFailure` with a code, a cause and a fix.
 - Lifecycle: camera releases on background and the session state is unchanged on resume.
 
-Done: the screen-level guard that no widget keeps its own state copy is covered by the gesture layer test
-that rebuilds the stage and finds the session unchanged, and by the overlay tests driving every visual value
-from the controller.
+Done: every visual value is driven from the controller by the overlay tests (rects for pan, scale and
+rotation, the flip through an off-centre mark, opacity, and a grid that stays fixed while the overlay moves),
+and the gesture test above proves a controller reset reaches the screen, so no widget keeps its own copy.
 
 ## Open questions for the device spike
 

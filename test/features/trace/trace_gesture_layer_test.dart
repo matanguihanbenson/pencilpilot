@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pencilpilot/features/trace/state/trace_session_controller.dart';
@@ -28,7 +26,6 @@ void main() {
 
   testWidgets('a pinch out grows the overlay and a pinch in shrinks it', (tester) async {
     final ref = await pumpTraceStage(tester);
-    final controller = ref.read(traceSessionProvider.notifier);
 
     final first = await tester.startGesture(const Offset(150, 200));
     final second = await tester.startGesture(const Offset(250, 200));
@@ -52,7 +49,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(ref.read(traceSessionProvider).scale, lessThan(grown));
-    controller.reset();
   });
 
   testWidgets('a wide pinch stops at the working maximum', (tester) async {
@@ -88,7 +84,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(ref.read(traceSessionProvider).rotation.abs(), greaterThan(0.5));
-    expect(ref.read(traceSessionProvider).rotation.abs(), lessThanOrEqualTo(math.pi));
   });
 
   testWidgets('double tap resets the placement', (tester) async {
@@ -159,17 +154,22 @@ void main() {
     expect(ref.read(traceSessionProvider).offset.dx, greaterThan(0));
   });
 
-  testWidgets('the gesture layer holds no state of its own', (tester) async {
+  testWidgets('the overlay renders from the session, not from cached gesture state', (tester) async {
     final ref = await pumpTraceStage(tester);
 
-    await tester.dragFrom(stageCentre, const Offset(20, 0));
+    await tester.dragFrom(stageCentre, const Offset(40, 30));
     await tester.pumpAndSettle();
-    final moved = ref.read(traceSessionProvider);
+    expect(tester.getRect(find.byKey(templateKey)).left, greaterThan(150));
 
-    // Rebuilding the layer from scratch keeps the session, which is what a
-    // widget that cached the transform could not do.
-    await pumpTraceStage(tester);
-    final afterRebuild = ref.read(traceSessionProvider);
-    expect(afterRebuild, moved);
+    // Reset reaches the screen through the controller alone. An overlay or layer
+    // that kept its own copy of the transform would instead leave the template
+    // where the gesture put it.
+    ref.read(traceSessionProvider.notifier).reset();
+    await tester.pump();
+
+    expect(
+      tester.getRect(find.byKey(templateKey)),
+      rectMoreOrLessEquals(const Rect.fromLTWH(150, 175, 100, 50)),
+    );
   });
 }
