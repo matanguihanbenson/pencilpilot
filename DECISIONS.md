@@ -83,6 +83,13 @@ by D-0xx).
 | D-038 | The web page paints the app's charcoal with the PencilPilot wordmark and a spinner before Flutter boots, and `web/flutter_bootstrap.js` removes that shell on the engine's `flutter-first-frame` event, with a 1.5 s fallback timer after `runApp()` resolves. | The template page was white, so every second the engine spent booting (several minutes in a debug DDC build) looked like a broken app. Removing the shell when `runApp()` returns is wrong, because that returns before a frame is painted. The timer is a workaround for an engine that might not dispatch the event, with the note kept in the file. Locked. |
 | D-039 | `web/index.html` and `web/manifest.json` carry the product name, the pubspec description and the charcoal theme and background colours instead of the Flutter template defaults. | The install splash was Flutter blue and the metadata said "A new Flutter project.", both of which are template copy that would have shipped. Locked. |
 
+### Session 7 - Overlay widget and gesture layer (30 Nov 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-040 | The overlay ships as four widgets: `TraceStage`, `TraceOverlay`, `TraceGestureLayer` and `TraceGrid`, and the stage takes its backdrop as a parameter instead of a camera. | A stand-in backdrop lets the transform order and lock behaviour be proven with no device (the rest of Phase 1 is blocked on hardware), and the same widgets take the camera preview later without a rewrite. The overlay applies translate, then rotate, then scale about the centre, which is the order the contract fixes. Locked. |
+| D-041 | `TraceGestureLayer` builds its `GestureDetector` only while unlocked, holds no session state, and forwards per-update deltas; clamping and lock stay in `TraceSessionState`. | A detector that stays mounted behind a guard can be routed around, and a layer that cached the transform would be a second owner (D-008). The scale recogniser reports values relative to its acceptance after touch slop, so exact clamping belongs in the state where it is testable; gesture tests assert direction, the clamp boundary and reset. Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to

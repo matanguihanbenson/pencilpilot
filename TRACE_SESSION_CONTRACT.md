@@ -27,6 +27,12 @@ trace screen  ->  reads state, forwards gestures and control taps
 - `CameraPort` lives in `lib/features/trace/camera/` while only the trace feature uses a camera. If a second
   feature needs one, it moves to `lib/core/` in the change that adds the second user (rules.md section 2).
 
+The presentation layer is three widgets in `lib/features/trace/widgets/`: `TraceStage` (backdrop plus a
+clipped, interactive overlay), `TraceOverlay` (the transform, opacity, flip and grid) and
+`TraceGestureLayer` (pointer input to controller commands). The stage takes its backdrop as a parameter
+rather than a camera, so the same widgets run over a flat stand-in today and over the preview once the
+device half lands.
+
 ## State the controller must own
 
 Overlay state is implemented now. Camera intent state is planned and lands with the adapter.
@@ -86,6 +92,18 @@ Planned, added with the adapter:
 
 Every mutation replaces the state with a new instance, so a rebuild happens only when something changed.
 
+## Gesture input
+
+- `TraceGestureLayer` builds a `GestureDetector` only while the session is unlocked, so a locked overlay has
+  no recogniser to route around the guard.
+- It holds no session state. Its two fields only convert the recogniser's cumulative `scale` and `rotation`
+  into the per-update deltas `applyGesture` expects.
+- The scale recogniser reports its values relative to the moment it accepts the gesture, after touch slop, so
+  a raw pinch does not produce an exact absolute factor. Clamping and locking therefore live in the state,
+  where they are exact, and gesture tests assert direction, clamping and reset rather than pixel maths.
+- Double tap calls `reset` through the controller. While locked the layer is absent, so double tap does
+  nothing, which is the same rule the state enforces.
+
 ## Gesture arithmetic rules
 
 - Units: offsets in logical pixels, rotation in radians, scale as a multiplier.
@@ -109,8 +127,9 @@ Every mutation replaces the state with a new instance, so a rebuild happens only
 7. A camera failure reaches the screen as a coded `AppFailure`, never as generic text, and is logged.
 8. Overlay state survives a screen rebuild and a resume within the session; it is not recreated by a widget.
 
-Invariants 1 to 5 are covered by `test/features/trace/` today. Invariant 7 needs the adapter and a fake port.
-Invariants 6 and 8 become testable with the trace screen.
+Invariants 1 to 6 are covered by `test/features/trace/` today: the state and controller tests cover 1 to 5,
+and the gesture layer covers 6 by rebuilding the stage and finding the session untouched. Invariant 7 needs
+the adapter and a fake port. Invariant 8 needs the trace screen with its real camera lifecycle.
 
 Restoring a saved session will need one deliberate, named entry point that builds a state from stored values,
 since the value constructor is private. It is not added now (D-031); when storage lands it is added here
@@ -123,7 +142,10 @@ in a bypass.
   order the controller requested them and mirrors back clamped values.
 - Adapter failure mapping: plugin error to `AppFailure` with a code, a cause and a fix.
 - Lifecycle: camera releases on background and the session state is unchanged on resume.
-- Screen-level check that no widget keeps its own state copy, which is the real guard for invariant 5.
+
+Done: the screen-level guard that no widget keeps its own state copy is covered by the gesture layer test
+that rebuilds the stage and finds the session unchanged, and by the overlay tests driving every visual value
+from the controller.
 
 ## Open questions for the device spike
 

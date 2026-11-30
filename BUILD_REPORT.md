@@ -135,7 +135,16 @@ Built without a device, so it can be proven now and wired to the camera later.
 
 Behaviour encoded: pan accumulates; zoom multiplies and clamps to 0.3 to 4.0; rotation accumulates; flip toggles; opacity clamps to 0.05 to 1.0; lock refuses pan, scale, rotation, flip and reset while leaving opacity and grid available; reset clears placement and opacity and keeps the grid preference; one `applyGesture` call applies pan, scale and rotation together.
 
-Tests: 26 new cases across `test/features/trace/` (state arithmetic, lock gating, reset, value semantics, and the controller through a real provider scope). Suite total 40 passing, analyze clean.
+| `lib/features/trace/widgets/trace_stage.dart` | Backdrop plus a clipped overlay, with the backdrop as a parameter so a stand-in replaces the camera. |
+| `lib/features/trace/widgets/trace_overlay.dart` | Applies translate, then rotate, then scale about the centre, plus opacity, horizontal flip and the optional thirds grid. |
+| `lib/features/trace/widgets/trace_gesture_layer.dart` | Gesture detector that exists only while unlocked and forwards pan, scale and rotation deltas to the controller. Double tap resets. |
+| `lib/features/trace/widgets/trace_grid.dart` | Thirds guides, ignored by the pointer. |
+
+Tests: 45 cases across `test/features/trace/`: state arithmetic, lock gating, reset and value semantics; the
+controller through a real provider scope; nine overlay tests that assert the rendered rect for pan, scale,
+rotation and the translate-outside-scale order; and ten gesture tests for drag, pinch in and out, the clamp
+boundary, rotation, double-tap reset, locked input and the layer holding no state of its own. Suite total 66
+passing, analyze clean.
 
 Planning artifacts for the device half: `PHASE_1_CAMERA_SPIKE.md` (14 test rows covering preview, torch,
 zoom, focus, lifecycle, permissions, sustained use, keep-screen-on and low light) and
