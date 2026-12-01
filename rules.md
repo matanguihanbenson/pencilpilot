@@ -189,3 +189,27 @@ added here in the change that settles them.
   goal is a cracked copy that is useless for Pro: it
   cannot fake a server-verified purchase, so Pro stays
   locked.
+- Pro is never lost by a legitimate subscriber.
+  Entitlement lives with the user's Google Play account and
+  on our server, keyed to the user's account, and never
+  only on the device.
+- On every app start and on every sign-in, the app
+  re-checks the purchase with Play and with the server and
+  restores Pro automatically. No separate restore step is
+  needed to get it back, and Settings also carries a
+  Restore purchases button.
+- Logging out and back in, closing the app, reinstalling,
+  or moving to a new phone on the same Google account must
+  bring Pro back. A device change is not a cancellation.
+- Every purchase is acknowledged, so Play does not refund
+  a purchase the app never confirmed.
+- Never silently downgrade a paying user because the phone
+  is offline. Keep the last server-verified state and
+  re-check when the connection returns. A cached
+  entitlement is a copy of a server answer, never a flag
+  the app can set for itself, so the rule above still
+  holds while offline.
+- If the signed-in Google account holds no purchase, say
+  so plainly and offer restore, through the shared error
+  catalogue (section 7). Never fail silently and never
+  show a generic message.

@@ -327,3 +327,29 @@ recorded as the contracted shape of the entitlement, not as delivered behaviour.
 service-account setup is raised as OD-10 for riv.
 
 Analyze clean, 79 tests passing.
+
+## Pro entitlement continuity
+
+Second half of the Pro rule from riv: a legitimate subscriber must never lose Pro, and the entitlement belongs to
+the Google Play account and to our server, not to the device. Recorded in rules.md section 13 (D-049), together
+with the shape it demands at Phase 3:
+
+- Re-check on every app start and every sign-in, restoring Pro automatically. No restore step is required for a
+  returning subscriber, and Settings still carries a Restore purchases button.
+- Logging out and back in, closing the app, reinstalling and moving to a new phone on the same Google account all
+  bring Pro back.
+- Every purchase is acknowledged, so Play does not refund an unconfirmed purchase.
+- Offline keeps the last server-verified state instead of downgrading a paying user, and the check re-runs when
+  the connection returns. The cached state is a copy of a server answer, so it does not become a local flag.
+- An account with no purchase gets a plain message and a restore offer from the shared error catalogue, which
+  already carries `PP-BILL-003` ("Google Play has no Pro purchase for the account signed in on this device") for
+  exactly that case.
+
+Nothing was built and no code changed: billing is Phase 3 (D-021), there is still no purchase client, and the
+audit from the previous step stands (no entitlement field, no local flag, no storage dependency). The rule is
+written before the step so the step cannot quietly skip acknowledgement, caching or the no-purchase message.
+
+Not verified: no Play Console product, no server and no signing configuration exist, so nothing about restore,
+offline behaviour or acknowledgement could be exercised. OD-10 still blocks the Phase 3 billing step.
+
+Analyze clean, 79 tests passing.

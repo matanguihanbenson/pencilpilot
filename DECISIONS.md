@@ -127,6 +127,12 @@ by D-0xx).
 |---|---|---|
 | D-048 | Pro is unlocked only by an answer from a trusted server that verifies the purchase with Google Play (Play Billing on the device, Google Play Developer API server-side), re-checked whenever a Pro feature is used. No local flag, preference, asset, build flavor or in-app boolean may grant Pro, and no secret or API key lives in the app or the repository. Release builds ship with `--obfuscate --split-debug-info`, and Play Integrity attestation accompanies the entitlement check. | A standing rule from riv. The audit of everything built so far found no local Pro flag and no hard-coded unlock: there is no billing, storage or preference dependency, no entitlement field anywhere, and the paywall route is a `PhasePlaceholder`. The three `PP-BILL-*` errors report a store result and set nothing. Billing is Phase 3 (D-021), so the rule is recorded before that step rather than after it, and the first attempt at billing has to meet it. Locked. |
 
+### Session 14 - Pro entitlement continuity (1 Dec 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-049 | A legitimate subscriber never loses Pro. The entitlement lives with the Google Play account and on our server, keyed to the account, never only on the device. The app re-checks the purchase with Play and the server on every start and every sign-in and restores Pro automatically; no restore step is required to get it back, and Settings also carries a Restore purchases button. Logging out and in, closing the app, reinstalling or moving to a new phone on the same Google account brings Pro back. Every purchase is acknowledged so Play does not refund it. Offline keeps the last server-verified state and re-checks when the connection returns, and that cached state is a copy of a server answer rather than a flag the app sets. An account with no purchase gets the plain `PP-BILL-003` message and a restore offer. | A standing rule from riv, and the second half of D-048: the first half says the app may not grant Pro, this half says it may not lose it. The two together rule out both shortcuts: a local unlock and a local expiry. Nothing was built, because billing is Phase 3 (D-021) and there is still no purchase client; the audit from D-048 stands, and the rule is written first so acknowledgement, cached entitlement and the no-purchase message cannot be skipped when the step runs. Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to
