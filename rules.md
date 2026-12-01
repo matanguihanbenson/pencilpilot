@@ -107,6 +107,17 @@ added here in the change that settles them.
   gates pass/fail, duplications removed, shared
   utilities created, versions installed, analyse and
   test results. Never claim done on a failed gate.
+- Before every commit, in every step: `flutter analyze`
+  clean and the full `flutter test` suite passing. A
+  test run skipped for that commit means no commit.
+- Every screen and feature stays in its own module, with
+  one implementation per behaviour (section 1). No
+  duplicated logic across features, ever.
+- Smooth use is part of done: no avoidable rebuilds, no
+  work on the frame that can be computed once, and the
+  overlay stays interactive over a live preview.
+- User photos and data stay on-device, and no permission
+  is declared that the current feature does not use.
 - Do not push or publish. Riv publishes to Google Play.
 
 ## 11. Logic reuse from researched apps
