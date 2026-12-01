@@ -163,3 +163,29 @@ added here in the change that settles them.
   must never clip a label, a value or a button.
 - A visual value still comes from the token file. A ratio
   belongs there as a ratio, not as a pixel size.
+
+## 13. Pro entitlement and integrity
+- The app never decides Pro status by itself. No local
+  flag, shared preference, asset, build flavor or in-app
+  boolean unlocks Pro.
+- Pro is checked against a trusted server that verifies
+  the purchase with Google Play: Play Billing on the
+  device, server-side verification through the Google
+  Play Developer API, and an answer the app cannot mint.
+  The check runs again when a Pro feature is used, not
+  only at launch or at purchase.
+- No secret key or API key lives in app code, assets or
+  the repository. Verification credentials stay
+  server-side.
+- Release builds ship with Dart obfuscation and split
+  debug info: `flutter build appbundle --release
+  --obfuscate --split-debug-info=build/symbols`. The
+  symbol directory stays off the store upload and out of
+  the repository.
+- Play Integrity API attestation goes with the
+  entitlement check, so a modified or repackaged app
+  cannot pass as genuine.
+- Reverse engineering cannot be stopped outright. The
+  goal is a cracked copy that is useless for Pro: it
+  cannot fake a server-verified purchase, so Pro stays
+  locked.

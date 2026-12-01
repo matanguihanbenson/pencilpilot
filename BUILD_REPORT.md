@@ -297,3 +297,33 @@ passing.
 
 Not verified: no device, emulator or browser was used, so nothing here was seen at any real size. The fold
 case is proven as a layout fact (everything is measured from live constraints) and not on folding hardware.
+
+## Pro entitlement security
+
+A standing rule from riv: the app must never decide Pro status on its own, and every step from here is checked
+against rules.md section 13 (D-048).
+
+Audit of everything built so far, for a local flag, preference or hard-coded unlock:
+
+- No billing, purchase, storage or preference package is a dependency. The only dependencies are `flutter` and
+  `flutter_riverpod`, so there is no `shared_preferences`, no secure storage and no database to hold a flag in.
+- No `isPro`, `premium`, `entitlement` or `unlocked` field exists in any state class, provider or widget. The
+  session state's own `locked` flag is the trace overlay's placement lock (D-029), not an entitlement.
+- `AppRoutes.paywall` is a placeholder route rendering `PhasePlaceholder`; it reads no state and grants nothing.
+- The only Pro references in code are three billed error definitions in `lib/core/errors/app_error_code.dart`
+  (`PP-BILL-001` purchase failed, `PP-BILL-002` pending, `PP-BILL-003` nothing to restore). They report a store
+  result; they do not set entitlement.
+- `AndroidManifest.xml` declares no permission and no billing service, and the repository holds no key, token or
+  service-account file. The main manifest has no `INTERNET`; only Flutter's generated debug and profile
+  manifests do, for the tooling.
+
+No local Pro flag or hard-coded unlock existed, so nothing was removed and no code changed. Billing itself is
+Phase 3 (D-021), and this session deliberately did not add a purchase client or an entitlement module ahead of
+that spike: the rule is recorded first so the later step cannot quietly take the local-flag shortcut.
+
+Not verified: there is no server, no Play Console product and no signing configuration yet, so none of the
+server-side verification, Play Integrity attestation or obfuscated release build could be exercised. They are
+recorded as the contracted shape of the entitlement, not as delivered behaviour. The server, hosting and
+service-account setup is raised as OD-10 for riv.
+
+Analyze clean, 79 tests passing.

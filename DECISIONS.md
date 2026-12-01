@@ -121,6 +121,12 @@ by D-0xx).
 |---|---|---|
 | D-047 | The trace screen and its controls bar hold no layout size of their own. The stage takes every pixel the bar does not need, the stand-in paper is `AppRatios.standInTemplate` inside a `FractionallySizedBox` inset, the bar lays its three controls on one row above `AppBreakpoints.controlsRow` (measured against the live constraints and the system text scale) and stacks them below it, the toggles wrap onto a second line rather than overflow, and the opacity readout reserves the width of the widest value measured from its own style and text scale. `AppSizes` is gone: `standInTemplate` and `opacityReadout` were the two fixed footprints this rule removes. | A standing rule from riv: the app must adapt to phones, tablets, foldables and flip phones in both orientations, and control size and position must come from the screen. The two sizes removed were the only layout-critical fixed values in the trace feature, and the readout was the one place a literal width also had to survive a large text setting. Fixed numbers that remain are the minimum tap target, the breakpoint and spacing tokens, none of which size a layout. Locked. |
 
+### Session 13 - Pro entitlement (1 Dec 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-048 | Pro is unlocked only by an answer from a trusted server that verifies the purchase with Google Play (Play Billing on the device, Google Play Developer API server-side), re-checked whenever a Pro feature is used. No local flag, preference, asset, build flavor or in-app boolean may grant Pro, and no secret or API key lives in the app or the repository. Release builds ship with `--obfuscate --split-debug-info`, and Play Integrity attestation accompanies the entitlement check. | A standing rule from riv. The audit of everything built so far found no local Pro flag and no hard-coded unlock: there is no billing, storage or preference dependency, no entitlement field anywhere, and the paywall route is a `PhasePlaceholder`. The three `PP-BILL-*` errors report a store result and set nothing. Billing is Phase 3 (D-021), so the rule is recorded before that step rather than after it, and the first attempt at billing has to meet it. Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to
@@ -140,3 +146,7 @@ by D-0xx).
   and need riv before the spike can produce a decision.
 - Real folding hardware is not available, so the fold case is proven as a layout fact (the bar and the paper
   are measured from live constraints, so a size change re-lays them out) and not on a hinge device.
+- OD-10 (Pro verification backend) is new and blocks the Phase 3 billing step: it needs a chosen host for the
+  verification endpoint, a Google Cloud service account with Play Developer API access, a Play Console
+  subscription product, and a Play Integrity project, none of which exist yet. Until they do, the app has no
+  entitlement path at all, which is the safe state the rule asks for.
