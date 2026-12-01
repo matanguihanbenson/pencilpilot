@@ -113,6 +113,10 @@ added here in the change that settles them.
 - Every screen and feature stays in its own module, with
   one implementation per behaviour (section 1). No
   duplicated logic across features, ever.
+- Scalable and secure by default: new behaviour arrives
+  as a new module rather than by widening an old one, and
+  no secret, key or credential ever ships inside client
+  code or a committed file.
 - Smooth use is part of done: no avoidable rebuilds, no
   work on the frame that can be computed once, and the
   overlay stays interactive over a live preview.
