@@ -96,6 +96,13 @@ by D-0xx).
 |---|---|---|
 | D-042 | The thirds guide alpha is the token `AppOpacities.guideLine` (0.32), and the guide positions are one shared constant, `thirdsGuideFractions`, read by the painter and by the pixel test. | The alpha was a literal inside the painter and the test probed a literal 266, so the guide's look and the test's coordinate were each a copy of the geometry rather than a reference to it. The test now derives its probe from the stage size and the fractions the painter draws with, so it follows the grid instead of drifting from it. Locked. |
 
+### Session 9 - Trace route wiring (1 Dec 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-043 | The trace route renders `TraceScreen`, which composes the real `TraceStage` over a flat token backdrop and a paper stand-in sized by `AppSizes.standInTemplate`. No camera, template image, or product copy is faked. | The route still opened `PhasePlaceholder`, so nothing proved the screen's composition on a real navigation path. The stand-in is a footprint rather than artwork, and both parts are already stage parameters (D-040), so the camera preview and real template content replace them without touching the overlay. The stand-in size is a token because it is still a visual value. Locked. |
+| D-044 | The repository is pushed to the private GitHub remote `matanguihanbenson/pencilpilot` at riv's direction. | rules.md section 10 says agents do not push or publish, which was written to stop agents shipping on their own; riv named this remote, this account, and the private visibility explicitly. Google Play publishing stays riv's, and no other remote or account is used. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to

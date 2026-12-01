@@ -216,3 +216,22 @@ Checked: `flutter build web --release` succeeds, the served page renders the she
 
 Phase 0's deliverables are present and its checks pass. Per rules.md section 10 this is reported as what
 it is: analyze clean and 16 tests passing, not a device-verified phase.
+
+## Trace route wiring
+
+`AppRoutes.traceSession` opened a placeholder, so the route inventory was complete but the trace screen did
+not exist. It now builds `TraceScreen` (`lib/features/trace/trace_screen.dart`): an app bar titled with the
+section 3 screen name, and the real `TraceStage` over a flat `AppColors.charcoalRaised` backdrop and a paper
+block sized from `AppSizes.standInTemplate`.
+
+The stand-in is deliberate, not a shortcut around the device half. The camera and template image are the two
+stage parameters (D-040), so they drop into the screen when the spike picks a package; nothing in the overlay
+changed for this. No product copy was written: the only text is the screen name the route already carried.
+The stand-in footprint sits in the token file because it is a visual value, even though it will be deleted
+with the stand-in (D-043).
+
+`test/features/trace/trace_screen_test.dart` walks the real navigation path and asserts the route renders a
+`TraceStage`, which a placeholder left in the route table would fail. Analyze clean, 70 tests passing.
+
+Both this session's commits were authored as `matanguihanbenson <mark.up1109@gmail.com>` at riv's request,
+and the code was pushed to the private GitHub remote recorded in D-044.

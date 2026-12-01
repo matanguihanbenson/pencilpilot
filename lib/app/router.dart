@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../features/trace/trace_screen.dart';
 import '../shared/widgets/phase_placeholder.dart';
 import 'app_shell.dart';
 
@@ -24,7 +25,7 @@ abstract final class AppRouter {
     AppRoutes.home: (_) => const AppShell(),
     AppRoutes.settings: (_) => _flow('Settings'),
     AppRoutes.templateDetail: (_) => _flow('Template Detail'),
-    AppRoutes.traceSession: (_) => _flow('Trace Session'),
+    AppRoutes.traceSession: (_) => const TraceScreen(),
     AppRoutes.lessonPlayer: (_) => _flow('Lesson Player'),
     AppRoutes.outlineStudio: (_) => _flow('Outline Studio'),
     AppRoutes.paywall: (_) => _flow('Paywall'),

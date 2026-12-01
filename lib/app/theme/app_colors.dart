@@ -47,6 +47,14 @@ abstract final class AppSpacing {
   static const cardPadding = md;
 }
 
+abstract final class AppSizes {
+  /// Footprint of the paper block the trace screen composites until template
+  /// content and the camera preview land. It is a stand-in, not a product
+  /// dimension, but it is still a visual value, so it lives here rather than as
+  /// a literal in the screen.
+  static const standInTemplate = Size(200, 260);
+}
+
 abstract final class AppDurations {
   static const toastVisible = Duration(seconds: 4);
   static const toastVisibleError = Duration(seconds: 6);
