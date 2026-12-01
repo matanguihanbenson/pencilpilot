@@ -53,6 +53,10 @@ abstract final class AppSizes {
   /// dimension, but it is still a visual value, so it lives here rather than as
   /// a literal in the screen.
   static const standInTemplate = Size(200, 260);
+
+  /// Width reserved for the opacity readout, so the slider does not shift as the
+  /// number grows from one digit to three.
+  static const opacityReadout = 44.0;
 }
 
 abstract final class AppDurations {

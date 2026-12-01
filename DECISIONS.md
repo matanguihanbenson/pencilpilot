@@ -109,6 +109,12 @@ by D-0xx).
 |---|---|---|
 | D-045 | PencilPilot is described only as our own app. Nothing public-facing names another app, product or company as an inspiration, source or comparison: not the repository description, not the README, not store copy, not in-app text. Provenance of reused patterns stays in DECISIONS.md, which is the team's internal record. | A correction from riv after the first push. The public description of the product is the product's own; naming another app would both misrepresent the work and repeat a brand we may not use. The two documentation lines that quoted the workspace folder path were generalised to `phase1-spike-evidence/` in the same change. No code, feature or test changed. Locked. |
 
+### Session 11 - Trace controls (1 Dec 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-046 | The trace screen carries three controls beneath the stage: a lock toggle, a thirds-grid toggle and an opacity slider, all built in `lib/features/trace/widgets/trace_controls.dart` and driven through `TraceSessionController`. The bar sits under the stage rather than floating over it. Labels are the contract's own control names (Lock, Grid, Opacity) and the slider readout is a percentage. | The camera half is blocked on a device (D-034), but all three controls act on state the controller already owns, so they can be built and proven with no hardware, and until now nothing in the app could set the lock the contract treats as unbypassable. Keeping them in the trace module and out of the stage means the live preview drops in behind them untouched. The bar is below the picture so a control never hides the part of the outline being traced. No product copy was invented beyond those three control names; final label wording stays riv's to set. Locked for layout and ownership; the labels are open to riv's review. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to

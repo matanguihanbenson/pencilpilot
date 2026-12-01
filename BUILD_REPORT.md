@@ -235,3 +235,34 @@ with the stand-in (D-043).
 
 Both this session's commits were authored as `matanguihanbenson <mark.up1109@gmail.com>` at riv's request,
 and the code was pushed to the private GitHub remote recorded in D-044.
+
+## Trace controls
+
+The screen could render the overlay but nothing in the app could drive it: the lock, the grid and the opacity
+existed only in the session state, reachable from tests and not from a user. `TraceControls`
+(`lib/features/trace/widgets/trace_controls.dart`) is the bar under the stage: a lock toggle, a thirds-grid
+toggle and an opacity slider, each forwarding to `TraceSessionController`.
+
+All three are state the controller already owns, so they were buildable while the camera half stays blocked
+(D-034), and the camera preview drops in above the bar without any control changing. Each control watches only
+its own slice of the session through `select`, so toggling the grid does not rebuild the slider and dragging
+the slider does not rebuild the toggles. The lock takes the gesture detector out of the tree entirely
+(`TraceGestureLayer` already did that), which is what makes it hold while a finger rests on the phone. Locked,
+the grid and opacity stay live, matching the contract's table.
+
+The bar sits below the stage instead of floating over it, because a control over the picture would hide the
+edge of the outline being traced. Its surface is `AppColors.charcoal` with a `AppRadii.card` top edge against
+the `charcoalRaised` stage, and the readout gets a fixed `AppSizes.opacityReadout` width so the slider does not
+jump between one and three digits. Selected state is carried by a changed icon and announced as toggled, not by
+colour alone.
+
+Five new widget tests (`test/features/trace/trace_controls_test.dart`) pump the real screen and tap the real
+controls: lock reaches the session and removes the gesture detector, unlock restores it; the grid appears and
+disappears; the slider drives both the session and the rendered `Opacity`, clamping at 5% and 100% with the
+readout following; a locked session still accepts the grid and opacity; and the bar sits at or below the stage
+instead of over it.
+
+Not verified: the bar has not been looked at on a screen or in a browser, only mounted and measured in tests.
+Label wording ("Lock", "Grid", "Opacity") comes from the contract's control names and is still riv's to change.
+
+Analyze clean, 75 tests passing.

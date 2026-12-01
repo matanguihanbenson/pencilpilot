@@ -27,9 +27,11 @@ trace screen  ->  reads state, forwards gestures and control taps
 - `CameraPort` lives in `lib/features/trace/camera/` while only the trace feature uses a camera. If a second
   feature needs one, it moves to `lib/core/` in the change that adds the second user (rules.md section 2).
 
-The presentation layer is three widgets in `lib/features/trace/widgets/`: `TraceStage` (backdrop plus a
-clipped, interactive overlay), `TraceOverlay` (the transform, opacity, flip and grid) and
-`TraceGestureLayer` (pointer input to controller commands). The stage takes its backdrop as a parameter
+The presentation layer is four widgets in `lib/features/trace/widgets/`: `TraceStage` (backdrop plus a
+clipped, interactive overlay), `TraceOverlay` (the transform, opacity, flip and grid), `TraceGestureLayer`
+(pointer input to controller commands) and `TraceControls` (lock, grid and opacity, forwarded to the same
+controller). The controls keep no state of their own, so their tests hold whether the stage is a stand-in or
+a live preview. The stage takes its backdrop as a parameter
 rather than a camera, so the same widgets run over a flat stand-in today and over the preview once the
 device half lands.
 
