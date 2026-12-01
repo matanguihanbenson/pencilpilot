@@ -1,13 +1,11 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pencilpilot/features/trace/state/trace_session_controller.dart';
 import 'package:pencilpilot/features/trace/widgets/trace_grid.dart';
 
+import '../../support/pixels.dart';
 import '../../support/trace_harness.dart';
 
 void main() {
@@ -151,29 +149,38 @@ void main() {
   });
 
   testWidgets('the grid paints over the template, not under it', (tester) async {
+    const templateWidth = 100.0;
     final ref = await pumpTraceStage(
       tester,
       template: const ColoredBox(
         key: templateKey,
         color: Colors.black,
-        child: SizedBox(width: 100, height: 50),
+        child: SizedBox(width: templateWidth, height: 50),
       ),
     );
     final controller = ref.read(traceSessionProvider.notifier);
-    // Zoom until the template reaches the third line at 267, and make it opaque.
-    // Under the template the line would then be invisible, which is the bug this
-    // pins; a 0.5 opacity template would let either order show through.
-    controller.setScale(3);
+
+    // The second vertical guide, taken from the fractions the painter draws
+    // with, and enough zoom to leave the template's right edge well past it.
+    // Under the template the line would be invisible, which is the bug this
+    // pins; a translucent template would let either order show through, so the
+    // opacity goes to 1.
+    final guide = Offset(stageSize.width * thirdsGuideFractions[1], stageCentre.dy);
+    const clearance = 24.0;
+    controller.setScale((guide.dx + clearance - stageCentre.dx) / (templateWidth / 2));
     controller.setOpacity(1);
     controller.toggleGrid();
     await tester.pump();
 
-    final pixels = await stagePixels(tester);
+    expect(
+      tester.getRect(find.byKey(templateKey)).contains(guide),
+      isTrue,
+      reason: 'the probe has to sit under the template, or the line shows through either way',
+    );
 
-    // The template spans 50 to 350, so both its interior and the guide fall in
-    // the capture: black where the template is clear, guide colour on the line.
-    expect(redAt(pixels, 200, 200), 0);
-    expect(redAt(pixels, 266, 200), greaterThan(30));
+    // Black where the template is clear, paper at the guide alpha on the line.
+    expect(await renderedRedAt(tester, stageBoundaryKey, stageCentre), 0);
+    expect(await renderedRedAt(tester, stageBoundaryKey, guide), greaterThan(30));
   });
 
   testWidgets('the backdrop fills the stage under the overlay', (tester) async {
@@ -185,18 +192,3 @@ void main() {
   });
 }
 
-/// Renders the stage to raw pixels, so a test can judge what is on top instead
-/// of inferring it from the widget tree.
-Future<Uint8List> stagePixels(WidgetTester tester) async {
-  final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(stageBoundaryKey));
-  final bytes = await tester.runAsync(() async {
-    final image = await boundary.toImage();
-    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    image.dispose();
-    return data!.buffer.asUint8List();
-  });
-  return bytes!;
-}
-
-/// Red channel at a stage pixel, opaque small numbers being all these tests need.
-int redAt(Uint8List pixels, int x, int y) => pixels[(y * stageSize.width.toInt() + x) * 4];

@@ -17,6 +17,12 @@ abstract final class AppColors {
   static const success = Color(0xFF2E7D5B);
 }
 
+abstract final class AppOpacities {
+  /// Thirds guides sit over the template, so they are dim enough to trace
+  /// through rather than to compete with the art.
+  static const guideLine = 0.32;
+}
+
 abstract final class AppRadii {
   static const control = 12.0;
   /// Card radius for template and drawing grids, defined here so both grids

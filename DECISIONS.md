@@ -90,6 +90,12 @@ by D-0xx).
 | D-040 | The overlay ships as four widgets: `TraceStage`, `TraceOverlay`, `TraceGestureLayer` and `TraceGrid`, and the stage takes its backdrop as a parameter instead of a camera. | A stand-in backdrop lets the transform order and lock behaviour be proven with no device (the rest of Phase 1 is blocked on hardware), and the same widgets take the camera preview later without a rewrite. The overlay applies translate, then rotate, then scale about the centre, which is the order the contract fixes. Locked. |
 | D-041 | `TraceGestureLayer` builds its `GestureDetector` only while unlocked, holds no session state, and forwards per-update deltas; clamping and lock stay in `TraceSessionState`. | A detector that stays mounted behind a guard can be routed around, and a layer that cached the transform would be a second owner (D-008). The scale recogniser reports values relative to its acceptance after touch slop, so exact clamping belongs in the state where it is testable; gesture tests assert direction, the clamp boundary and reset. Locked. |
 
+### Session 8 - Grid paint order review (30 Nov 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-042 | The thirds guide alpha is the token `AppOpacities.guideLine` (0.32), and the guide positions are one shared constant, `thirdsGuideFractions`, read by the painter and by the pixel test. | The alpha was a literal inside the painter and the test probed a literal 266, so the guide's look and the test's coordinate were each a copy of the geometry rather than a reference to it. The test now derives its probe from the stage size and the fractions the painter draws with, so it follows the grid instead of drifting from it. Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to

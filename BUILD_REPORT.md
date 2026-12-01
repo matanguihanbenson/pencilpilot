@@ -165,6 +165,24 @@ opaque black template scaled past the third line, and requires guide colour on t
 a 0.5 opacity template would have shown either order, so opacity is set to 1 in the test. Confirmed to fail
 with the old order and pass with the new one.
 
+The test was then read again for copies of the geometry it was checking. Its probe was a literal 266 and its
+zoom a literal 3, so moving the stage or the guides would have left it measuring nothing. The probe now
+comes from the stage size and `thirdsGuideFractions`, the same constant the painter draws with, the zoom is
+solved from that probe's position, and the test first asserts the probe sits under the template so it cannot
+pass by seeing a line that was never covered. The guide's 0.32 alpha moved to `AppOpacities.guideLine` (D-042).
+The harness keeps its `RepaintBoundary` and key, which the pixel read needs, and the two capture helpers
+collapsed into `renderedRedAt` in `test/support/pixels.dart`, shared by the overlay and grid tests, so the
+raw-byte plumbing and its imports are gone.
+
+The guide alpha is now guarded the way the card tokens are (D-028): `test/features/trace/trace_grid_test.dart`
+renders the grid over black and compares the guide against paper's own red channel at
+`AppOpacities.guideLine`, reading the two columns the one-pixel line crosses so their sum is the token's
+value however the engine splits coverage, with the channel read from `AppColors.paper` rather than repeated
+as a literal. The probe comes from `thirdsGuideFractions`, so a painter that drew somewhere else would sum to
+zero as well.
+Setting the painter to a literal 0.5 fails it (123 against the token's 79), which is the drift the card guard
+covers for `AppRadii.card` and `AppColors.line`.
+
 Read back against `TRACE_SESSION_CONTRACT.md`. The four widgets needed no change: the stage's backdrop
 parameter, the translate-rotate-scale composition, the locked layer building no detector and the grid taking
 no pointer all match the contract, and nothing in them is unused. The tests did need work.

@@ -25,8 +25,7 @@ Future<WidgetRef> pumpTraceStage(WidgetTester tester, {Widget? template}) async 
         home: Scaffold(
           body: Stack(
             children: [
-              // A boundary of its own so a test can read the stage's pixels and
-              // judge paint order from the result rather than from the widget tree.
+              // Its own boundary so a test can read the stage's pixels.
               RepaintBoundary(
                 key: stageBoundaryKey,
                 child: SizedBox.fromSize(
