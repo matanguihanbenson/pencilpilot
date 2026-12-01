@@ -65,7 +65,8 @@ measured baseline or with a number justified by what tracing needs.
 
 ## Evidence to keep
 
-Video, screenshots, logcat and timing notes go to `vandraw-copy/phase1-spike-evidence/`, outside this repo,
+Video, screenshots, logcat and timing notes go to `phase1-spike-evidence/`, beside the project folder and
+outside this repo,
 so the repository stays small. This file keeps the conclusions, the measurements and the file names. The
 same rule as the research package applies: evidence is referenced, not committed.
 

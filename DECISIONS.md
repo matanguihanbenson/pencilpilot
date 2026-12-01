@@ -68,7 +68,7 @@ by D-0xx).
 |---|---|---|
 | D-034 | The Phase 1 camera plan is `PHASE_1_CAMERA_SPIKE.md`, and no camera or image package is added until every row of its test matrix has a recorded result. | Riv's instruction, 30 Nov 2026, extending D-021: without a device the package choice would be a guess presented as a spike. Thresholds marked provisional are placeholders the spike replaces with measured values. Locked. |
 | D-035 | `TraceSessionController` owns camera intent state (torch, zoom, focus point, preview status, camera failure) as well as overlay state, and a `CameraPort` adapter is the only code that touches the plugin. | Keeps one owner of trace state (D-008) without making the controller depend on hardware, so it stays testable with a fake port. Captured in `TRACE_SESSION_CONTRACT.md`; a screen that keeps its own copy of a contracted field is a bug against it. Locked. |
-| D-036 | Spike evidence lives in `vandraw-copy/phase1-spike-evidence/`, outside the repo, and only conclusions and measurements go into the plan file. | Same rule the research package used: evidence is referenced, not committed, and the repository stays small. Locked. |
+| D-036 | Spike evidence lives in `phase1-spike-evidence/`, beside the project folder and outside the repo, and only conclusions and measurements go into the plan file. | Same rule the research package used: evidence is referenced, not committed, and the repository stays small. Locked. |
 
 ### Session 5 - Lock cannot be bypassed (30 Nov 2026)
 
@@ -102,6 +102,12 @@ by D-0xx).
 |---|---|---|
 | D-043 | The trace route renders `TraceScreen`, which composes the real `TraceStage` over a flat token backdrop and a paper stand-in sized by `AppSizes.standInTemplate`. No camera, template image, or product copy is faked. | The route still opened `PhasePlaceholder`, so nothing proved the screen's composition on a real navigation path. The stand-in is a footprint rather than artwork, and both parts are already stage parameters (D-040), so the camera preview and real template content replace them without touching the overlay. The stand-in size is a token because it is still a visual value. Locked. |
 | D-044 | The repository is pushed to the private GitHub remote `matanguihanbenson/pencilpilot` at riv's direction. | rules.md section 10 says agents do not push or publish, which was written to stop agents shipping on their own; riv named this remote, this account, and the private visibility explicitly. Google Play publishing stays riv's, and no other remote or account is used. |
+
+### Session 10 - Naming correction (1 Dec 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-045 | PencilPilot is described only as our own app. Nothing public-facing names another app, product or company as an inspiration, source or comparison: not the repository description, not the README, not store copy, not in-app text. Provenance of reused patterns stays in DECISIONS.md, which is the team's internal record. | A correction from riv after the first push. The public description of the product is the product's own; naming another app would both misrepresent the work and repeat a brand we may not use. The two documentation lines that quoted the workspace folder path were generalised to `phase1-spike-evidence/` in the same change. No code, feature or test changed. Locked. |
 
 ## Phase 0 build notes
 

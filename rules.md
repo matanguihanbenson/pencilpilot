@@ -122,3 +122,8 @@ added here in the change that settles them.
 - Every reuse is recorded in DECISIONS.md in the session
   it happens: what logic, where it came from, and why
   reuse was necessary.
+- Never name another app, product or company in anything
+  public-facing: the repository description, README, store
+  listing, screenshots or in-app text. PencilPilot is
+  described only as our own app. Provenance belongs in the
+  internal DECISIONS.md log, nowhere else (D-045).
