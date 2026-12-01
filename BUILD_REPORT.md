@@ -266,3 +266,34 @@ Not verified: the bar has not been looked at on a screen or in a browser, only m
 Label wording ("Lock", "Grid", "Opacity") comes from the contract's control names and is still riv's to change.
 
 Analyze clean, 75 tests passing.
+
+## Responsive layout
+
+The trace screen and its controls bar were audited against the new responsive rule (rules.md section 12,
+D-047) and both carried fixed sizes.
+
+- `AppSizes.standInTemplate` (200 x 260) became `AppRatios.standInTemplate` (10 / 13) inside a
+  `FractionallySizedBox` inset of the stage. The sheet keeps its paper shape and takes its size from the
+  stage, so a 360 wide phone and a 900 wide tablet no longer show the same block.
+- `AppSizes.opacityReadout` (44 px) became a measured slot: the widest value the readout can show ("100%")
+  is laid out with the same style and text scale the value is drawn in, and that width is reserved. The
+  slider no longer jumps between one and three digits, and a larger system text setting widens the slot
+  instead of clipping the percentage.
+- The bar reads its constraints through `LayoutBuilder`: one row above `AppBreakpoints.controlsRow`, stacked
+  below it, with the breakpoint scaled by the system text size. The stacked layout puts the toggles in a
+  `Wrap`, so they fall onto a second line rather than overflow. This is what keeps the stage large on a
+  landscape phone, where the old two-line bar ate a third of a short screen.
+- The toggle icons lost their fixed 20 px size and follow the theme and the text setting. The 48 x 48
+  minimum stays, because it is a minimum tap target and not a layout size.
+- The opacity label and value moved above the slider, and that header is a `Wrap`. The new large-text test caught the label row
+  overflowing by 23 px at 320 wide with a 2.0 text scale, which is exactly the case the rule exists for: the value now drops to
+  a second line instead of pushing the label off the screen.
+- The app bar title is one ellipsized line, so a large text setting shortens it instead of clipping it.
+
+Four new widget tests run the real screen at several surfaces: one row at 1000 x 800, stacked at 360 x 700,
+the bar still on screen and still tappable at 320 x 640 with a 2.0 text scale, and the stand-in paper
+proportional to the stage on two different surfaces with its rect inside the stage. Analyze clean, 79 tests
+passing.
+
+Not verified: no device, emulator or browser was used, so nothing here was seen at any real size. The fold
+case is proven as a layout fact (everything is measured from live constraints) and not on folding hardware.

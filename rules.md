@@ -142,3 +142,24 @@ added here in the change that settles them.
   listing, screenshots or in-app text. PencilPilot is
   described only as our own app. Provenance belongs in the
   internal DECISIONS.md log, nowhere else (D-045).
+
+## 12. Responsive layout
+- No fixed pixel size and no fixed position for anything
+  layout-critical. Size and position from the space the
+  screen gives: MediaQuery, LayoutBuilder, Flexible,
+  Expanded, fractions of the available width and height.
+- Every screen works on phones, tablets, foldables and
+  flip phones, in portrait and landscape, and re-lays
+  itself out when the window, the fold or the rotation
+  changes. Nothing caches the size it was first built at.
+- Controls, text and buttons stay usable at every size: no
+  oversized chrome on a small phone and no clipped or
+  cut-off content on a large one.
+- The two allowed fixed numbers are a minimum tap target,
+  which is an accessibility floor, and a breakpoint, which
+  compares rather than sizes. Everything inside a
+  breakpoint is still built from available space.
+- The system text setting is part of the size: a large one
+  must never clip a label, a value or a button.
+- A visual value still comes from the token file. A ratio
+  belongs there as a ratio, not as a pixel size.

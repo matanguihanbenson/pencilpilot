@@ -115,6 +115,12 @@ by D-0xx).
 |---|---|---|
 | D-046 | The trace screen carries three controls beneath the stage: a lock toggle, a thirds-grid toggle and an opacity slider, all built in `lib/features/trace/widgets/trace_controls.dart` and driven through `TraceSessionController`. The bar sits under the stage rather than floating over it. Labels are the contract's own control names (Lock, Grid, Opacity) and the slider readout is a percentage. | The camera half is blocked on a device (D-034), but all three controls act on state the controller already owns, so they can be built and proven with no hardware, and until now nothing in the app could set the lock the contract treats as unbypassable. Keeping them in the trace module and out of the stage means the live preview drops in behind them untouched. The bar is below the picture so a control never hides the part of the outline being traced. No product copy was invented beyond those three control names; final label wording stays riv's to set. Locked for layout and ownership; the labels are open to riv's review. |
 
+### Session 12 - Responsive layout (1 Dec 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-047 | The trace screen and its controls bar hold no layout size of their own. The stage takes every pixel the bar does not need, the stand-in paper is `AppRatios.standInTemplate` inside a `FractionallySizedBox` inset, the bar lays its three controls on one row above `AppBreakpoints.controlsRow` (measured against the live constraints and the system text scale) and stacks them below it, the toggles wrap onto a second line rather than overflow, and the opacity readout reserves the width of the widest value measured from its own style and text scale. `AppSizes` is gone: `standInTemplate` and `opacityReadout` were the two fixed footprints this rule removes. | A standing rule from riv: the app must adapt to phones, tablets, foldables and flip phones in both orientations, and control size and position must come from the screen. The two sizes removed were the only layout-critical fixed values in the trace feature, and the readout was the one place a literal width also had to survive a large text setting. Fixed numbers that remain are the minimum tap target, the breakpoint and spacing tokens, none of which size a layout. Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to
@@ -132,3 +138,5 @@ by D-0xx).
 - OD-7 (test device availability, including an API 26 device), OD-8 (keep-screen-on as a package or a
   platform channel) and OD-9 (permission explanation and denial copy) are raised by the Phase 1 camera plan
   and need riv before the spike can produce a decision.
+- Real folding hardware is not available, so the fold case is proven as a layout fact (the bar and the paper
+  are measured from live constraints, so a size change re-lays them out) and not on a hinge device.

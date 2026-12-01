@@ -47,16 +47,32 @@ abstract final class AppSpacing {
   static const cardPadding = md;
 }
 
-abstract final class AppSizes {
-  /// Footprint of the paper block the trace screen composites until template
-  /// content and the camera preview land. It is a stand-in, not a product
-  /// dimension, but it is still a visual value, so it lives here rather than as
-  /// a literal in the screen.
-  static const standInTemplate = Size(200, 260);
+/// Dimensionless proportions, held here so they are tokens rather than
+/// literals in a widget. A ratio is not a size, so it cannot fight the
+/// responsive rule (section 12): the widget still takes its scale from the
+/// space it is given.
+abstract final class AppRatios {
+  /// Shape of the paper block the trace screen composites until template
+  /// content and the camera preview land. Ten by thirteen is a sheet of
+  /// letter-ish paper stood on its short edge, which is how the stage will
+  /// frame a sheet for tracing.
+  static const standInTemplate = 10 / 13;
 
-  /// Width reserved for the opacity readout, so the slider does not shift as the
-  /// number grows from one digit to three.
-  static const opacityReadout = 44.0;
+  /// How much of the stage's shorter side the stand-in paper may take, leaving
+  /// the stage edge visible around it so the sheet reads as an object in the
+  /// scene rather than a background.
+  static const standInTemplateInset = 0.9;
+}
+
+/// Layout thresholds, in logical pixels. These are the only fixed numbers the
+/// layout code compares against: a breakpoint decides which arrangement to
+/// build, and the arrangement itself is still measured from the space the
+/// screen gives.
+abstract final class AppBreakpoints {
+  /// Width at which the three trace controls fit side by side. Below it they
+  /// stack, which keeps the bar short on a tall phone and the stage large on a
+  /// short landscape screen.
+  static const controlsRow = 560.0;
 }
 
 abstract final class AppDurations {
