@@ -476,3 +476,31 @@ real accessibility text settings were never exercised. The extremes are simulate
 resized view, which is what rules.md section 10 says about emulator and simulated results.
 
 Analyze clean, 95 tests passing.
+
+## Pro protection, re-audited
+
+Riv restated the Pro security rule on 2 Dec 2026 as a standing rule (D-054). It is the same rule already in
+rules.md section 13 from D-048, so it stays recorded once; section 13 gained the two clauses the re-audit made
+explicit: the check fails closed after a timeout, a network error or missing Play Services, and no shipped build
+carries a runtime flag, dart-define, flavor or debug menu that grants Pro.
+
+**Audit of everything built so far, including the camera layer added since the last audit**
+
+| Checked | Result |
+|---|---|
+| Local Pro flag, boolean, entitlement field or preference | none: no `isPro`, `premium`, `entitlement` or similar field exists; the only matches for `pro` are the `PP-BILL-*` catalogue copy and the paywall route |
+| Storage or preference dependency that could hold one | none: dependencies are `camera` 0.12.2, `flutter_riverpod` 3.5.0 and the SDK |
+| Hard-coded unlock, paywall bypass or debug toggle | none: `/paywall` opens `PhasePlaceholder`, and no feature gates on anything |
+| Purchase client | none, so no code path can mint entitlement |
+| Secret, key, token or credential in lib, assets, android, ios, web or CI | none: no API key, no signing material, no service account file |
+| Assets that could carry a flag | only the Inter font and its licence |
+| Release obfuscation | recorded in section 13: `flutter build appbundle --release --obfuscate --split-debug-info=build/symbols` |
+| On-device Pro state | impossible today: there is no Pro feature to gate and no entitlement surface at all, which is the safe state the rule asks for |
+
+Nothing needed removing, so no app code changed in this step.
+
+Not verified: no Play Console product, Play Developer API service account, Play Integrity project or verification
+host exists yet (OD-10), so no release build with obfuscation was produced and no attestation or server check could
+be exercised. Phase 3 billing is still where this rule gets its implementation.
+
+Analyze clean, 95 tests passing.

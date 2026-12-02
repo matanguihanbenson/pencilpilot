@@ -229,3 +229,12 @@ added here in the change that settles them.
   so plainly and offer restore, through the shared error
   catalogue (section 7). Never fail silently and never
   show a generic message.
+- The check fails closed. No answer from the server is no
+  Pro; the only exception is the last server-verified
+  state, which is a copy of an answer and never a default
+  of unlocked after a timeout, a network error or a
+  missing Play Services.
+- A test-only entitlement lives only under test/ and is
+  never behind a runtime flag, a dart-define, a build
+  flavor or a debug menu that a shipped build carries.
+  There is no bypass to switch on.
