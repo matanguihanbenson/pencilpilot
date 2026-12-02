@@ -771,3 +771,29 @@ code this app does not own). See D-068.
 
 The permission check also needed `compileSdk 37`: permission_handler 13.0.2 publishes its AAR against API 37,
 Android 37 is installed on this machine, and `targetSdk` is untouched.
+
+## The chosen logo becomes the app's brand
+
+Riv supplied the logo on 2 Dec 2026: a cartoon pencil riding a paper plane on a sunny yellow square. It is now
+the launcher icon and the app's look, without touching any flow.
+
+**Icon.** `tool/make_icons.py` derives everything from the one artwork and its output is committed: legacy
+mipmaps at five densities (the logo itself), adaptive icons with the logo at 72% on a solid `#FCD515` background
+sampled from the logo's own corners (so the layers meet without a seam at any mask shape, with the art inside
+Android's 66dp safe zone), a round-icon entry pointing at the same resource, web icons plus maskable variants at
+80% and a favicon, and the whole iOS AppIcon catalogue. Web `theme_color` is the brand yellow too.
+
+**In-app feel.** The accent moved from a muddy amber to the logo yellow (`AppColors.sunny`) for the colour scheme,
+the navigation indicator, selected icons, primary buttons and text buttons; pills for primary actions; rounder
+cards (22) and controls (16). The mascot appears on Home beside the tagline and as the sticker in the library and
+gallery empty states, where an empty screen is a first impression. It is deliberately not everywhere: the studio
+and trace offers keep their own icons, because a greeting mascot would blur what they ask for. Every screen and
+flow is otherwise unchanged.
+
+**Cost.** One 640 px asset, decoded at the size it is drawn (`cacheWidth` in both places), no animation and no
+extra dependency; the generator is a one-off script, not a build step.
+
+Tests: the accent is the logo yellow, Home carries the mascot beside the tagline, the mascot decodes below its
+asset size, an empty library shows the mascot, and a search with no matches keeps its own icon instead.
+
+161 tests passing, analyze clean.

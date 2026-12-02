@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 /// The one theme: charcoal session chrome with paper content areas, Inter
-/// throughout, a single amber accent. Only what the scaffold uses is configured
+/// throughout, the logo's sunny yellow as the single accent. Only what the scaffold uses is configured
 /// here; a block is added by the phase that first needs it.
 abstract final class AppTheme {
   static ThemeData charcoal() {
     const scheme = ColorScheme(
       brightness: Brightness.dark,
-      primary: AppColors.amber,
+      primary: AppColors.sunny,
       onPrimary: AppColors.charcoal,
       secondary: AppColors.paper,
       onSecondary: AppColors.ink,
@@ -53,7 +53,7 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.charcoalRaised,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.amber.withValues(alpha: 0.16),
+        indicatorColor: AppColors.sunny.withValues(alpha: 0.18),
         elevation: 0,
         labelTextStyle: const WidgetStatePropertyAll(
           TextStyle(
@@ -67,7 +67,7 @@ abstract final class AppTheme {
         iconTheme: WidgetStateProperty.resolveWith((states) {
           return IconThemeData(
             size: 24,
-            color: states.contains(WidgetState.selected) ? AppColors.amber : AppColors.paper,
+            color: states.contains(WidgetState.selected) ? AppColors.sunny : AppColors.paper,
           );
         }),
       ),
@@ -83,17 +83,24 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.amber,
+          // The brand yellow is the app's one loud colour, and a pill keeps the
+          // primary action playful rather than corporate (D-069).
+          backgroundColor: AppColors.sunny,
           foregroundColor: AppColors.ink,
           minimumSize: const Size(48, 52),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
-          textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 15, fontWeight: FontWeight.w700),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.control)),
+          textStyle: const TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.1,
+          ),
+          shape: const StadiumBorder(),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.amber,
+          foregroundColor: AppColors.sunny,
           minimumSize: const Size(48, 48),
           textStyle: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600),
         ),

@@ -8,6 +8,7 @@ import '../../core/models/guide_source.dart';
 import '../../core/state/catalog_state.dart';
 import '../../core/state/guide_provider.dart';
 import '../../shared/widgets/app_card.dart';
+import '../../shared/widgets/brand_header.dart';
 import '../../shared/widgets/drawing_grid.dart';
 import '../../shared/widgets/drawing_tile.dart';
 import '../../shared/widgets/empty_state.dart';
@@ -50,10 +51,7 @@ class HomeScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          Text(
-            'Pick a picture, trace it, hold a real drawing.',
-            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.paperDim),
-          ),
+          const BrandHeader(tagline: 'Pick a picture, trace it, hold a real drawing.'),
           const SizedBox(height: AppSpacing.lg),
           FilledButton.icon(
             key: homeStartTracingKey,

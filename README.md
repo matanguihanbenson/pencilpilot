@@ -7,6 +7,11 @@ The picture on the screen is a guide; the drawing stays on the paper.
 Android first. Everything runs on the device: no account, no backend, and no
 photo leaves the phone.
 
+The brand is the chosen logo: a pencil mascot on a paper plane over sunny
+yellow, and that yellow is the app's one accent. The launcher icon, the web
+icons and the in-app mascot are all generated from the same artwork by
+`tool/make_icons.py`, so they cannot drift apart.
+
 ## Built so far
 
 - **Home.** The start action, the two ways to make a guide, the plan screen, and

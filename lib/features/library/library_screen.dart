@@ -68,6 +68,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     icon: Icons.grid_view_outlined,
                     title: 'Library is empty',
                     message: 'Every drawing you save is kept here, on this device.',
+                    mascot: true,
                   )
                 : visible.isEmpty
                     ? const EmptyState(

@@ -4,7 +4,7 @@
     "start_url": ".",
     "display": "standalone",
     "background_color": "#191612",
-    "theme_color": "#191612",
+    "theme_color": "#FCD515",
     "description": "PencilPilot - pick a picture, trace it, hold a real drawing.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,

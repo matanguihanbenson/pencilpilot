@@ -12,6 +12,11 @@ abstract final class AppColors {
   /// Edge of a paper card on the charcoal chrome. Library and gallery grids read
   /// their card outline from here rather than picking their own.
   static const line = Color(0xFFE2D7C3);
+  /// The brand yellow, sampled from the logo's own background, so the launcher
+  /// icon and the app chrome are the same colour (D-069).
+  static const sunny = Color(0xFFFCD515);
+  /// A deeper take on the same hue, for amber text that sits on paper where the
+  /// brand yellow would not carry enough contrast.
   static const amber = Color(0xFFE3A03B);
   static const danger = Color(0xFFC2413A);
   /// Charcoal at most of its opacity, laid over a live preview so light text
@@ -27,10 +32,14 @@ abstract final class AppOpacities {
 }
 
 abstract final class AppRadii {
-  static const control = 12.0;
+  /// Rounded enough to feel drawn by hand rather than set in a spreadsheet.
+  static const control = 16.0;
   /// Card radius for template and drawing grids, defined here so both grids
   /// inherit one shape instead of each styling its own.
-  static const card = 16.0;
+  static const card = 22.0;
+
+  /// The mascot and its empty state stickers are square art with soft corners.
+  static const sticker = 24.0;
 }
 
 abstract final class AppSpacing {

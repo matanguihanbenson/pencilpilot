@@ -25,6 +25,7 @@ class GalleryScreen extends ConsumerWidget {
               icon: Icons.collections_outlined,
               title: 'Gallery is empty',
               message: 'Drawings you save from a trace session hang here.',
+              mascot: true,
             )
           : DrawingGrid(
               itemCount: drawings.length,
