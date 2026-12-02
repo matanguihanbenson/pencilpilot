@@ -47,7 +47,7 @@ void main() {
     expect(ref.read(traceGuideProvider), isNull);
   });
 
-  testWidgets('start tracing with an outline opens the trace sheet', (tester) async {
+  testWidgets('start tracing never resumes the loaded outline', (tester) async {
     final ref = await pumpScreen(tester, const HomeScreen());
     ref.read(traceGuideProvider.notifier).show(
           const GuideSource.motif(title: 'House plant', motif: GuideMotif.rings),
@@ -57,7 +57,9 @@ void main() {
     await tester.tap(find.byKey(homeStartTracingKey));
     await tester.pumpAndSettle();
 
-    expect(find.byType(TraceStage), findsOneWidget);
-    expect(ref.read(traceGuideProvider)?.title, 'House plant');
+    // A new session: the old guide is dropped and the picker opens.
+    expect(ref.read(traceGuideProvider), isNull);
+    expect(find.text('Outline Studio'), findsOneWidget);
+    expect(find.byType(TraceStage), findsNothing);
   });
 }

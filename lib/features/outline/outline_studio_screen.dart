@@ -15,6 +15,7 @@ const outlineConvertKey = ValueKey('outline-convert');
 const outlineUseGuideKey = ValueKey('outline-use-guide');
 const outlineImageKey = ValueKey('outline-image');
 const outlineSurfaceKey = ValueKey('outline-surface');
+const outlineClearKey = ValueKey('outline-clear-photo');
 const outlineDetailKey = ValueKey('outline-detail');
 const outlineThicknessKey = ValueKey('outline-thickness');
 
@@ -63,6 +64,19 @@ class OutlineStudioScreen extends ConsumerWidget {
                               ),
                             ),
                           ),
+                        ),
+                      ),
+                      // Removing the photo is the only way back to the empty
+                      // state, so it sits on the photo itself rather than in
+                      // the bar of actions (D-065).
+                      Positioned(
+                        top: AppSpacing.md,
+                        right: AppSpacing.md,
+                        child: IconButton.filledTonal(
+                          key: outlineClearKey,
+                          tooltip: 'Remove photo',
+                          onPressed: state.busy ? null : controller.clearPhoto,
+                          icon: const Icon(Icons.close),
                         ),
                       ),
                       if (state.busy)

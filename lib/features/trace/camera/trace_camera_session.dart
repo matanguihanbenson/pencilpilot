@@ -24,6 +24,14 @@ class TraceCameraSession {
 
   Future<bool> hasCamera() => port.hasCamera();
 
+  /// The permission state, without asking: the screen explains only when the
+  /// camera is not already allowed (D-065).
+  Future<CameraAccess> checkAccess() => port.checkAccess();
+
+  /// Sends the user to the system settings, the only way back from a blocked
+  /// camera permission.
+  Future<void> openSystemSettings() => port.openSystemSettings();
+
   /// Starts the preview. Never throws: a failure reaches the controller as a
   /// coded [AppFailure], so the screen can render the flat backdrop instead.
   Future<void> start() async {

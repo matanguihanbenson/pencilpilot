@@ -57,14 +57,14 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           FilledButton.icon(
             key: homeStartTracingKey,
-            // Start tracing needs an outline to trace. With none loaded it
-            // opens the studio to pick one first; the studio's Use as guide
-            // opens the trace stage once an outline exists (D-063).
+            // Start tracing is always a new session: any guide loaded before
+            // (the studio's last outline, a lesson, a saved drawing) is
+            // dropped, and the outline picker opens so the new trace starts
+            // from a chosen outline rather than resuming the old one
+            // (D-063, D-065).
             onPressed: () {
-              final hasOutline = ref.read(traceGuideProvider) != null;
-              Navigator.of(context).pushNamed(
-                hasOutline ? AppRoutes.traceSession : AppRoutes.outlineStudio,
-              );
+              ref.read(traceGuideProvider.notifier).show(null);
+              Navigator.of(context).pushNamed(AppRoutes.outlineStudio);
             },
             icon: const Icon(Icons.draw_outlined),
             label: const Text('Start tracing'),

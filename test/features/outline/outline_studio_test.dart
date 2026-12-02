@@ -123,6 +123,26 @@ void main() {
     expect(after, isNot(equals(before)));
   });
 
+  testWidgets('removing the photo returns the studio to its empty state', (tester) async {
+    final ref = await _pumpStudio(tester);
+
+    await tester.tap(find.byKey(outlinePickKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(outlineConvertKey));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(outlineClearKey));
+    await tester.pumpAndSettle();
+
+    expect(ref.read(outlineControllerProvider).hasPhoto, isFalse);
+    expect(ref.read(outlineControllerProvider).hasOutline, isFalse);
+    expect(find.text('No photo yet'), findsOneWidget);
+    expect(find.byKey(outlineImageKey), findsNothing);
+    expect(find.byKey(outlineClearKey), findsNothing);
+    expect(tester.widget<FilledButton>(find.byKey(outlineConvertKey)).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.byKey(outlineUseGuideKey)).onPressed, isNull);
+  });
+
   testWidgets('thickness stays inside its working range', (tester) async {
     final ref = await _pumpStudio(tester);
     final track = tester.getRect(find.byKey(outlineThicknessKey));

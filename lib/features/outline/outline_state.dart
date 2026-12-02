@@ -107,6 +107,19 @@ class OutlineController extends Notifier<OutlineState> {
     _reconvert = Timer(reconvertDelay, () => unawaited(convert()));
   }
 
+  /// Puts the studio back to its empty state: no photo, no outline, no error.
+  /// The chosen detail and thickness stay, because they describe the drawing
+  /// the user wants, not the photo they happened to pick (D-065).
+  void clearPhoto() {
+    _reconvert?.cancel();
+    state = state._copy(
+      clearPhoto: true,
+      clearOutline: true,
+      clearFailure: true,
+      busy: false,
+    );
+  }
+
   Future<void> convert() async {
     final photo = state.photo;
     if (photo == null || state.busy) return;
@@ -118,6 +131,9 @@ class OutlineController extends Notifier<OutlineState> {
             detail: state.detail,
             thickness: state.thickness,
           );
+      // The photo may have been removed while the isolate was working, and a
+      // late answer must not put an outline back on an empty studio.
+      if (!state.hasPhoto) return;
       state = state._copy(outline: outline, busy: false);
     } on AppFailure catch (failure) {
       _fail(failure);
@@ -128,6 +144,7 @@ class OutlineController extends Notifier<OutlineState> {
 
   void _fail(AppFailure failure) {
     AppLog.error(failure.code, cause: failure.cause, detail: failure.detail);
+    if (!state.hasPhoto) return;
     state = state._copy(busy: false, failure: failure);
   }
 }

@@ -733,3 +733,29 @@ guide stays drawable; the slider clamps to its range; and moving it re-converts 
 preview shows the new page.
 
 152 tests passing, analyze clean.
+
+## Three gaps from riv's phone test
+
+All three on 2 Dec 2026.
+
+**The camera explanation repeated.** It was shown unconditionally before every start, so it appeared on every tap
+and every launch even after the permission had been granted, because the camera plugin cannot report whether it
+already holds the permission. `CameraPort` now has `checkAccess()` (granted, denied, blocked) through
+`permission_handler` 13.0.2, and the screen branches on it: granted starts with no dialog at all, denied shows the
+explanation once per visit and then the system ask, blocked shows the same sentence with an "Open settings" button
+instead of a "Continue" that could not work, and the resume from settings re-checks.
+
+**Start tracing resumed the last trace.** It kept a loaded guide and, with one loaded, opened the stage directly.
+It now clears the guide and always opens the outline picker, so every start is a new session with a chosen
+outline; the studio's Use as guide, a lesson and a library tap still load their own guide.
+
+**The studio could not remove a photo.** The chosen photo now carries a Remove photo control that clears the
+photo, the outline and any failure and returns the screen to its empty state, keeping the chosen detail and
+thickness. A conversion that finishes after the removal is discarded instead of putting an outline back on an
+empty studio.
+
+Tests: a granted camera starts with no dialog and stays silent on a second visit; a blocked camera offers settings,
+calls them, and never starts; start tracing clears a loaded guide and opens the studio; removing a photo returns
+the studio to its empty state with both actions disabled.
+
+156 tests passing, analyze clean.

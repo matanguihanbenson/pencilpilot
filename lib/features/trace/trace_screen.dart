@@ -11,6 +11,7 @@ import '../../shared/toast/toast_queue.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/guide_art.dart';
 import 'camera/camera_permission_dialog.dart';
+import 'camera/camera_port.dart';
 import 'camera/plugin_camera_port.dart';
 import 'camera/trace_camera_session.dart';
 import 'state/trace_session_controller.dart';
@@ -46,7 +47,10 @@ const traceChooseOutlineKey = ValueKey('trace-choose-outline');
 
 class _TraceScreenState extends ConsumerState<TraceScreen> with WidgetsBindingObserver {
   TraceCameraSession? _camera;
-  bool _explainedAccess = false;
+
+  /// One explanation per visit at most: the permission is checked first, so a
+  /// granted camera never shows the dialog at all (D-065).
+  bool _explainedHere = false;
 
   @override
   void initState() {
@@ -105,11 +109,32 @@ class _TraceScreenState extends ConsumerState<TraceScreen> with WidgetsBindingOb
     }
     if (!mounted || !identical(_camera, camera)) return;
 
-    if (!_explainedAccess) {
-      _explainedAccess = true;
-      final allowed = await askForCameraAccess(context);
+    // The permission decides whether there is anything to explain. Granted
+    // (now or before) starts straight away, so the dialog cannot reappear on
+    // every visit or every launch; only a missing permission earns it.
+    final access = await camera.checkAccess();
+    if (!mounted || !identical(_camera, camera)) return;
+
+    if (access != CameraAccess.granted) {
+      if (_explainedHere) {
+        camera.reportPermissionDeclined();
+        return;
+      }
+      _explainedHere = true;
+
+      final wantsAccess = await askForCameraAccess(
+        context,
+        blocked: access == CameraAccess.blocked,
+      );
       if (!mounted || !identical(_camera, camera)) return;
-      if (!allowed) {
+      if (!wantsAccess) {
+        camera.reportPermissionDeclined();
+        return;
+      }
+      if (access == CameraAccess.blocked) {
+        // The system prompt cannot appear again, so settings is the path back.
+        await camera.openSystemSettings();
+        if (!mounted || !identical(_camera, camera)) return;
         camera.reportPermissionDeclined();
         return;
       }

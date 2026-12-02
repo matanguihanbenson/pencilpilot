@@ -7,7 +7,12 @@ import '../../../core/errors/app_error_code.dart';
 /// the catalogue's own sentence for [AppErrorCode.cameraPermissionDenied], so
 /// the reason the app needs the camera has one source and the final permission
 /// copy still belongs to riv (OD-9).
-Future<bool> askForCameraAccess(BuildContext context) async {
+///
+/// Shown only when the permission is missing, never when it is already granted.
+/// When the platform has blocked the ask, the only way forward is the system
+/// settings, so the button says so instead of promising a prompt that cannot
+/// appear (D-065).
+Future<bool> askForCameraAccess(BuildContext context, {bool blocked = false}) async {
   final statement = AppErrorCode.cameraPermissionDenied.definition;
   final allowed = await showDialog<bool>(
     context: context,
@@ -20,7 +25,7 @@ Future<bool> askForCameraAccess(BuildContext context) async {
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Continue'),
+          child: Text(blocked ? 'Open settings' : 'Continue'),
         ),
       ],
     ),

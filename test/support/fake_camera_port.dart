@@ -10,6 +10,7 @@ const fakeCameraPreviewKey = ValueKey('fake-camera-preview');
 class FakeCameraPort implements CameraPort {
   FakeCameraPort({
     this.cameraPresent = false,
+    this.access = CameraAccess.denied,
     this.startFailure,
     this.previewColor = const Color(0xFF224466),
   });
@@ -17,6 +18,10 @@ class FakeCameraPort implements CameraPort {
   /// False keeps a test on the flat backdrop without ever asking, which is the
   /// shape of a web, emulator or desktop target.
   bool cameraPresent;
+
+  /// Denied by default, the shape of a first run: the explanation still has a
+  /// job. A test that has already been through the ask sets [CameraAccess.granted].
+  CameraAccess access;
 
   /// Thrown from [start] when set, so a denied permission or a busy sensor can
   /// be exercised without a device.
@@ -27,11 +32,20 @@ class FakeCameraPort implements CameraPort {
   int startCount = 0;
   int stopCount = 0;
   int releaseCount = 0;
+  int settingsCount = 0;
 
   FakeCameraPreviewHandle? handle;
 
   @override
   Future<bool> hasCamera() async => cameraPresent;
+
+  @override
+  Future<CameraAccess> checkAccess() async => access;
+
+  @override
+  Future<void> openSystemSettings() async {
+    settingsCount += 1;
+  }
 
   @override
   Future<CameraPreviewHandle> start() async {

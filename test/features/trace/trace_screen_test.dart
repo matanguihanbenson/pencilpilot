@@ -5,6 +5,7 @@ import 'package:pencilpilot/app/app.dart';
 import 'package:pencilpilot/app/router.dart';
 import 'package:pencilpilot/core/errors/app_error_code.dart';
 import 'package:pencilpilot/core/errors/app_failure.dart';
+import 'package:pencilpilot/features/trace/camera/camera_port.dart';
 import 'package:pencilpilot/features/trace/state/trace_session_controller.dart';
 import 'package:pencilpilot/features/trace/state/trace_session_state.dart';
 import 'package:pencilpilot/features/trace/widgets/trace_backdrop.dart';
@@ -118,6 +119,48 @@ void main() {
       expect(ref.read(traceSessionProvider).opacity, TraceSessionState.maxOpacity);
 
       expect(find.byKey(fakeCameraPreviewKey), findsOneWidget);
+    });
+
+    testWidgets('a camera already granted starts with no explanation at all', (tester) async {
+      final port = FakeCameraPort(cameraPresent: true, access: CameraAccess.granted);
+      final ref = await pumpTraceScreen(tester, port: port, guide: stageGuide);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Continue'), findsNothing);
+      expect(find.text('Not now'), findsNothing);
+      expect(port.startCount, 1);
+      expect(ref.read(traceSessionProvider).preview, TracePreviewStatus.ready);
+      expect(find.byKey(fakeCameraPreviewKey), findsOneWidget);
+    });
+
+    testWidgets('a granted camera stays silent on every later visit', (tester) async {
+      final port = FakeCameraPort(cameraPresent: true, access: CameraAccess.granted);
+      await pumpTraceScreen(tester, port: port, guide: stageGuide);
+      await tester.pumpAndSettle();
+
+      // Close the screen and open it again, which is what a second tap on Start
+      // tracing does: the dialog must not come back.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await pumpTraceScreen(tester, port: port, guide: stageGuide);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Continue'), findsNothing);
+      expect(port.startCount, 2);
+    });
+
+    testWidgets('a blocked camera offers settings instead of a prompt that cannot appear', (tester) async {
+      final port = FakeCameraPort(cameraPresent: true, access: CameraAccess.blocked);
+      await pumpTraceScreen(tester, port: port, guide: stageGuide);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Continue'), findsNothing);
+      await tester.tap(find.text('Open settings'));
+      await tester.pumpAndSettle();
+
+      expect(port.settingsCount, 1);
+      expect(port.startCount, 0);
+      expect(find.byKey(traceFlatBackdropKey), findsOneWidget);
     });
 
     testWidgets('a started preview is released when the screen closes', (tester) async {

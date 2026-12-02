@@ -1,6 +1,7 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/errors/app_error_code.dart';
 import '../../../core/errors/app_failure.dart';
@@ -19,6 +20,28 @@ class PluginCameraPort implements CameraPort {
 
   @override
   Future<bool> hasCamera() async => (await _cameras()).isNotEmpty;
+
+  /// The permission state without asking: a target with no permission API (the
+  /// web build, a widget test) answers "denied", which reads as "not asked
+  /// yet" rather than as a grant this app cannot verify.
+  @override
+  Future<CameraAccess> checkAccess() async {
+    try {
+      final status = await Permission.camera.status;
+      if (status.isGranted || status.isLimited || status.isProvisional) {
+        return CameraAccess.granted;
+      }
+      if (status.isPermanentlyDenied || status.isRestricted) {
+        return CameraAccess.blocked;
+      }
+      return CameraAccess.denied;
+    } catch (_) {
+      return CameraAccess.denied;
+    }
+  }
+
+  @override
+  Future<void> openSystemSettings() => openAppSettings();
 
   @override
   Future<CameraPreviewHandle> start() async {
