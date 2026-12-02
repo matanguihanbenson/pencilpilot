@@ -439,3 +439,40 @@ same section:
 - On-device only: camera frames are painted to a texture and never read, stored or sent anywhere.
 
 Analyze clean, 91 tests passing.
+
+## Responsive layout, audited at the extremes
+
+Riv restated the responsive rule on 2 Dec 2026 as a standing rule for every step (D-053). It is the same rule
+already recorded in rules.md section 12 from D-047, so nothing was written twice; section 12 gained the three
+clauses the audit made concrete: nothing reads a size in `initState`, a reserved width is measured from the live
+text style and text scale, and the layout is proven at extreme sizes rather than at one surface size.
+
+**Audit of the trace screen and controls bar, and everything they compose**
+
+| File | Layout-critical literals found | Result |
+|---|---|---|
+| `trace_screen.dart` | none: `Expanded` stage, `FractionallySizedBox` inset and `AspectRatio` paper, ellipsized app bar title | no change |
+| `trace_controls.dart` | only `Size(48, 48)` as a minimum tap target; the readout slot is measured with `TextPainter` from the live style and text scale; one-row breakpoint is multiplied by the live text scale | no change |
+| `trace_backdrop.dart` | none: `FractionallySizedBox(widthFactor: 0.86)`, scrolling notice, token padding | no change |
+| `trace_stage.dart`, `trace_overlay.dart`, `trace_gesture_layer.dart`, `trace_grid.dart` | none: `Stack(fit: expand)`, `Center`, transforms, painter drawing from the paint size | no change |
+| `app_theme.dart` | `Size(48, 52)` and `Size(48, 48)` button minimums (tap floors) and text sizes | no change |
+
+No fixed size or fixed position was left to fix, so no app code changed in this step. What was missing was proof
+at sizes a single-surface test never reaches, which is what the new tests add.
+
+**What was tested**
+
+- `test/features/trace/trace_responsive_test.dart`, four new tests: a 280 x 480 cover-size screen (stage keeps
+  more than half the height, every control still on screen), the largest system text setting (3.0) on a 280-wide
+  surface (nothing clipped, bar inside the screen), a 1280 x 800 tablet (single compact row, bar under a quarter
+  of the stage height), and a live resize from 360 x 720 to 1000 x 720 with the screen already built, which turns
+  the stacked bar into one row and leaves the session untouched (grid preference still set, opacity and lock
+  still default).
+- The existing controls tests already cover one-row and stacked arrangement, a 320 x 640 surface at text scale 2,
+  and paper that grows with the stage instead of staying a fixed block.
+
+Not verified: no phone, tablet, foldable or flip phone was available, so a real fold hinge, a real rotation and
+real accessibility text settings were never exercised. The extremes are simulated with test surfaces and a
+resized view, which is what rules.md section 10 says about emulator and simulated results.
+
+Analyze clean, 95 tests passing.

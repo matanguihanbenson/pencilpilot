@@ -146,6 +146,12 @@ by D-0xx).
 |---|---|---|
 | D-052 | The quality bar for every step of this build is fixed: smooth and optimized, bug-free as far as tests can prove, modular, scalable and secure, one module per screen and feature, no duplicated logic, `flutter analyze` clean and the full test suite green before every commit, user data and photos on-device with no unnecessary permission, and the analyze result with the test count reported in the step it belongs to. | A standing rule from riv, 2 Dec 2026. Most of it was already in rules.md section 10 from D-028 and the scalable and secure amendment; two parts were only implied there, so section 10 gained them in this change: behaviour lands with the test that would fail if it broke, and every finished step reports its analyze result and test count rather than waiting for the phase report. No code changed, because the bar describes how code is written rather than a feature. Locked. |
 
+### Session 17 - Responsive layout, restated (2 Dec 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-053 | No fixed pixel size and no fixed position for anything layout-critical. Size and position come from the space the screen gives (MediaQuery, LayoutBuilder, Flexible, Expanded, fractions of the available width and height). The app adapts to phones, tablets, foldables and flip phones in both orientations, including a fold opening or closing with the screen already built, and no control, label or value may be oversized on a small screen or clipped on a large one. The trace screen and controls bar were audited against it and needed no change. | A standing rule from riv, 2 Dec 2026, and the same rule as D-047, so it is recorded once. Section 12 already carried the size, fold and text-scale clauses; this change added what the audit made explicit: nothing reads a size in initState, a reserved width is measured from the live text style and text scale rather than written as a literal, and the layout is proven at the extremes rather than at one surface size. The audit found no layout-critical fixed size left in the trace screen, controls bar, overlay, grid, stage or backdrop: the only literals are the 48 minimum tap target, the 560 measured breakpoint, spacing tokens and the paper ratio. Nothing was changed in the app, so the four new tests are what prove the bar holds rather than a fix. Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to
