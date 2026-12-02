@@ -47,7 +47,9 @@ class DrawingsController extends Notifier<List<Drawing>> {
   @override
   List<Drawing> build() {
     final restored = ref.watch(restoredDrawingsProvider);
-    _sequence = _nextSequence(restored);
+    // Ids are only ever appended and records are only soft deleted, so the
+    // restored count is the next free number. A relaunch cannot reuse one.
+    _sequence = restored.length;
     return restored;
   }
 
@@ -93,18 +95,6 @@ class DrawingsController extends Notifier<List<Drawing>> {
   void restoreAll() {
     state = <Drawing>[for (final drawing in state) drawing.restored()];
     _persist();
-  }
-
-  /// New ids continue past whatever the store returned, so a relaunch cannot
-  /// reuse `drawing-0` and give two drawings one id.
-  int _nextSequence(List<Drawing> drawings) {
-    var next = 0;
-    for (final drawing in drawings) {
-      final suffix = drawing.id.startsWith('drawing-') ? drawing.id.substring('drawing-'.length) : null;
-      final value = suffix == null ? null : int.tryParse(suffix);
-      if (value != null && value >= next) next = value + 1;
-    }
-    return next;
   }
 
   /// Writes are chained so two quick changes cannot land out of order, and a

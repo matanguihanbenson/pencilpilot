@@ -87,12 +87,4 @@ void main() {
 
     expect(await const PreferencesDrawingStore().read(), isEmpty);
   });
-
-  test('a document from another version is left alone', () async {
-    SharedPreferences.setMockInitialValues(<String, Object>{
-      'flutter.drawings.all': '{"version": 99, "drawings": []}',
-    });
-
-    expect(await const PreferencesDrawingStore().read(), isEmpty);
-  });
 }

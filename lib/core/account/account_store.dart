@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/account.dart';
+import '../storage/platform_preferences.dart';
 
 /// Where the signed-in account is kept between launches (D-076). The session is
 /// the account's own name and address, nothing secret: there is no password and
@@ -27,19 +27,9 @@ class PreferencesAccountStore implements AccountStore {
 
   static const _key = 'account.session';
 
-  Future<SharedPreferences?> _preferences() async {
-    try {
-      return await SharedPreferences.getInstance();
-    } catch (_) {
-      // A target without the preferences plugin (web, a widget test) simply has
-      // no stored session; drawing never depends on one.
-      return null;
-    }
-  }
-
   @override
   Future<Account?> read() async {
-    final preferences = await _preferences();
+    final preferences = await platformPreferences();
     if (preferences == null) return null;
     final raw = preferences.getString(_key);
     if (raw == null) return null;
@@ -56,13 +46,17 @@ class PreferencesAccountStore implements AccountStore {
 
   @override
   Future<void> write(Account account) async {
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await platformPreferences();
+    if (preferences == null) return;
+
     await preferences.setString(_key, jsonEncode(account.toJson()));
   }
 
   @override
   Future<void> clear() async {
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await platformPreferences();
+    if (preferences == null) return;
+
     await preferences.remove(_key);
   }
 }

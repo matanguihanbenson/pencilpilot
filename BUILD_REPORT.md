@@ -885,3 +885,13 @@ next launch over the same store, then proves the same id, title and motif came b
 undo both survive, ids continue after a relaunch, and unreadable or foreign-version documents are ignored safely.
 
 194 tests passing, analyze clean.
+
+### Review pass on drawing persistence
+
+A second look removed what the first cut did not need: the version envelope (there is no other version of this document and
+no migration yet, so the branch could only ever see its own writes), the id scan (ids are appended and records are only soft
+deleted, so the restored count is the next free number) and the duplicate preferences helper, which is now one shared
+`platformPreferences` used by both the account and drawing stores. The test for a foreign version went with the version
+branch; the corrupt-document test stays, because a damaged value can happen. The chained writer, the preload before the
+first frame and the per-record guard stay: each covers a case that can happen (two fast writes, an empty-state flash, one
+damaged record). 193 tests passing, analyze clean.
