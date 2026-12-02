@@ -6,7 +6,10 @@ plugins {
 
 android {
     namespace = "com.pencilpilot.pencilpilot"
-    compileSdk = flutter.compileSdkVersion
+    // Pinned to 37, one above Flutter's default: the permission check added for
+    // D-065 (permission_handler 13.0.2) publishes its AAR against API 37. It only
+    // widens what this build may compile against; targetSdk is untouched.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
