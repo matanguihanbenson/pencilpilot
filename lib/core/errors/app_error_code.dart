@@ -46,16 +46,16 @@ extension AppErrorCatalogue on AppErrorCode {
             title: 'Camera unavailable',
             whatHappened: 'PencilPilot could not start the camera on this device.',
             meaning: 'The device reports no usable back camera, or another app is holding the camera open.',
-            action: 'Close other apps that use the camera and try again, or open the printable view to '
-                'trace from paper.',
+            action: 'Close other apps that use the camera and try again, or open paper mode to trace '
+                'with the outline on the screen.',
             logDetail: 'camera_start_failed: no camera reported, or camera busy',
           ),
         AppErrorCode.cameraPermissionDenied => const AppErrorDefinition(
             title: 'Camera access is off',
             whatHappened: 'PencilPilot needs the camera to show your paper under the picture.',
             meaning: 'Camera permission for PencilPilot is denied in the system settings.',
-            action: 'Open system settings, allow Camera for PencilPilot, then try again. The printable view '
-                'works without the camera.',
+            action: 'Open system settings, allow Camera for PencilPilot, then try again. Paper mode '
+                'traces from the screen and needs no camera.',
             logDetail: 'camera_permission_denied: permission not granted at session start',
           ),
         AppErrorCode.storageFull => const AppErrorDefinition(

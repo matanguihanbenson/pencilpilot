@@ -797,3 +797,25 @@ Tests: the accent is the logo yellow, Home carries the mascot beside the tagline
 asset size, an empty library shows the mascot, and a search with no matches keeps its own icon instead.
 
 161 tests passing, analyze clean.
+
+## Paper mode: trace through the screen
+
+Riv asked for a second way to trace: the phone or tablet flat with the outline full screen, thin paper on top, and the
+outline shining through. The outline studio now offers **Trace on paper** beside **Use as guide** and **Start tracing**, with
+the outline it just converted.
+
+**The mode.** `/paper` paints the chosen outline across the whole screen (`GuideArt`, the shared renderer, so the guide looks
+the same as everywhere), with the status and navigation bars hidden and the screen held at full brightness and awake. Nothing
+on the stage reacts to a touch, so a palm resting on the paper cannot end the session; leaving takes a 700 ms hold on the
+**Hold to exit** control (with a haptic), while the system back gesture still leaves. Sizes are fractions of the screen, so
+the same screen holds on a small phone, a tablet, and a phone turned sideways.
+
+**The device settings.** A port (`LightboxDisplayPort`) with one small Android channel in `MainActivity` sets the window
+brightness to full and adds `FLAG_KEEP_SCREEN_ON`, then restores the remembered brightness and clears the flag on exit. No
+plugin and no permission were added; a device that refuses the setting is logged at info and the outline is still shown.
+
+Tests: the outline fills the screen, opening holds the screen bright and awake once, a tap on the stage does not close it, a
+held exit closes it and restores the screen, the mode holds upright and sideways, it says what to do without an outline, the
+studio offers paper mode only once an outline exists, and the studio hands it exactly the outline it just converted.
+
+170 tests passing, analyze clean.

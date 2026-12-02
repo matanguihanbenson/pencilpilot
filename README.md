@@ -14,6 +14,9 @@ icons and the in-app mascot are all generated from the same artwork by
 
 ## Built so far
 
+Paper mode traces the same outline through thin paper laid on the screen: full brightness, screen awake,
+no accidental exit.
+
 - **Home.** The start action, the two ways to make a guide, the plan screen, and
   the drawings saved most recently.
 - **Outline studio.** Choose a photo, set how much detail to keep and how thick

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../features/lessons/lesson_player_screen.dart';
 import '../features/lessons/lessons_screen.dart';
+import '../features/lightbox/lightbox_screen.dart';
 import '../features/outline/outline_studio_screen.dart';
 import '../features/paywall/paywall_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -20,6 +21,10 @@ abstract final class AppRoutes {
   static const lessons = '/lessons';
   static const lessonPlayer = '/lesson';
   static const outlineStudio = '/outline';
+
+  /// The paper-tracing mode: the outline on the screen at full brightness, for
+  /// tracing on thin paper laid over it (D-071).
+  static const lightbox = '/paper';
   static const paywall = '/paywall';
 }
 
@@ -35,6 +40,7 @@ abstract final class AppRouter {
     AppRoutes.lessons: (_) => const LessonsScreen(),
     AppRoutes.lessonPlayer: (_) => const LessonPlayerScreen(),
     AppRoutes.outlineStudio: (_) => const OutlineStudioScreen(),
+    AppRoutes.lightbox: (_) => const LightboxScreen(),
     AppRoutes.paywall: (_) => const PaywallScreen(),
   };
 

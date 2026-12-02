@@ -18,6 +18,7 @@ const outlineSurfaceKey = ValueKey('outline-surface');
 const outlineClearKey = ValueKey('outline-clear-photo');
 const outlineDetailKey = ValueKey('outline-detail');
 const outlineThicknessKey = ValueKey('outline-thickness');
+const outlinePaperKey = ValueKey('outline-paper');
 
 /// Photo to sketch, on the device: choose a photo, pick how much detail to keep,
 /// convert it to ink lines, then trace over it. The conversion never leaves the
@@ -181,6 +182,14 @@ class OutlineStudioScreen extends ConsumerWidget {
                         onPressed: state.hasOutline ? () => _useAsGuide(context, ref, state) : null,
                         child: const Text('Use as guide'),
                       ),
+                      // The other way to trace the same outline: on paper, with
+                      // the screen as the lightbox (D-071).
+                      OutlinedButton.icon(
+                        key: outlinePaperKey,
+                        onPressed: state.hasOutline ? () => _traceOnPaper(context, ref, state) : null,
+                        icon: const Icon(Icons.light_mode_outlined),
+                        label: const Text('Trace on paper'),
+                      ),
                     ],
                   ),
                 ],
@@ -200,5 +209,17 @@ class OutlineStudioScreen extends ConsumerWidget {
           GuideSource.photo(title: 'Photo guide', imageBytes: outline),
         );
     Navigator.of(context).pushNamed(AppRoutes.traceSession);
+  }
+
+  /// Hands the same outline to paper mode, where the screen shows it at full
+  /// brightness to trace through thin paper (D-071).
+  void _traceOnPaper(BuildContext context, WidgetRef ref, OutlineState state) {
+    final outline = state.outline;
+    if (outline == null) return;
+
+    ref.read(traceGuideProvider.notifier).show(
+          GuideSource.photo(title: 'Photo guide', imageBytes: outline),
+        );
+    Navigator.of(context).pushNamed(AppRoutes.lightbox);
   }
 }
