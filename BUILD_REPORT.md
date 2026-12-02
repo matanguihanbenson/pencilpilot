@@ -504,3 +504,36 @@ host exists yet (OD-10), so no release build with obfuscation was produced and n
 be exercised. Phase 3 billing is still where this rule gets its implementation.
 
 Analyze clean, 95 tests passing.
+
+## Pro continuity, re-audited
+
+Riv restated the continuity half of the Pro rule on 2 Dec 2026 (D-055). It is the same rule already in rules.md
+section 13 from D-049, so it stays recorded once; section 13 gained the three clauses the restatement made
+explicit:
+
+- How the server keys an entitlement when v1 has no app account (D-007): the Play purchase token plus the Google
+  account Play reports for it. "Sign-in" therefore means the Play account in use on the device, and a change of
+  that account runs the same re-check a launch does.
+- One entry point owns the check, called by app start, a Play account change, a Pro feature being used and the
+  Restore purchases button, so a button tap and a launch can never disagree.
+- A re-check still in flight never flips a subscriber to Free: the screen renders the last server-verified state
+  until the answer arrives, then follows the answer.
+
+**Audit of everything built so far**
+
+| Checked | Result |
+|---|---|
+| Entitlement field, cache or stored Pro state | none exists, so nothing can be lost or restored by the app |
+| Purchase client and acknowledgement path | none yet (Phase 3), so no unacknowledged purchase can exist |
+| Account or sign-in surface | none, as D-007 records for v1 |
+| Storage or preference dependency | none: dependencies are `camera` and `flutter_riverpod` |
+| No-purchase message | already in the shared catalogue as `PP-BILL-003`, with the plain cause and the restore action the rule asks for |
+| Restore purchases button | not built: the Settings route still opens `PhasePlaceholder`, so the button has no home yet |
+
+Nothing needed removing and no app code changed. The one new obligation is recorded: the Restore purchases button
+lands with the Settings screen in Phase 3, in the same step as the check it calls.
+
+Not verified: no Play Console product, service account, Play Integrity project or verification host exists (OD-10),
+so restore on reinstall, on a new phone, on an account change and offline behaviour could not be exercised at all.
+
+Analyze clean, 95 tests passing.

@@ -158,6 +158,12 @@ by D-0xx).
 |---|---|---|
 | D-054 | Pro is never decided by the app: no local flag, shared preference, asset, boolean, build flavor, dart-define or debug menu unlocks it. Pro comes only from a server that verifies the purchase with the Google Play Developer API, re-checked when a Pro feature is used, with no key or secret in the app. The check fails closed, a test-only entitlement lives under test/ only, and release builds ship obfuscated with split debug info alongside Play Integrity attestation. | A standing rule from riv, 2 Dec 2026, and the same rule as D-048, so it is recorded once. Section 13 gained the two clauses the re-audit made explicit: the check fails closed after a timeout, a network error or missing Play Services, and no shipped build carries a bypass to switch on. The re-audit of everything built so far, now including the camera layer, found no entitlement field, no preference or storage dependency, no purchase client and no secret in the repository; the only Pro strings are the `PP-BILL-*` catalogue copy and the paywall route, which still opens a placeholder. The release command with obfuscation and split debug info was already recorded in section 13. Locked. |
 
+### Session 19 - Pro continuity, re-audited (2 Dec 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-055 | A legitimate subscriber never loses Pro. Entitlement lives with the Google Play account and on our server, never only on the device. App start, a Play account change, a Pro feature being used and the Restore purchases button all run the same re-check, which restores Pro without a separate step. Logging out and in, closing the app, reinstalling and moving to a new phone on the same Google account bring Pro back. Every purchase is acknowledged, offline keeps the last server-verified state, and an account with no purchase gets a plain message and a restore offer. | A standing rule from riv, 2 Dec 2026, and the same rule as D-049, so it is recorded once. The re-audit found nothing to remove: there is no entitlement code, no purchase client, no account surface and no storage dependency, so no code path can lose or grant Pro. Section 13 gained three clauses the restatement made explicit: how the server keys an entitlement without an app account (the Play purchase token plus the Google account Play reports, since v1 has no account by D-007), that one entry point owns the check so the Settings button and a launch cannot disagree, and that a re-check in flight never flips a subscriber to Free. Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to
@@ -181,6 +187,9 @@ by D-0xx).
   preview start time, torch, zoom, focus, orientation, sustained use and lifecycle on real hardware are still
   unmeasured. `PHASE_1_CAMERA_SPIKE.md` rows C1 to C14 stay open, and D-030's numbers stay provisional until they
   are measured.
+- The Settings screen is still a `PhasePlaceholder`, so the Restore purchases button the Pro rule requires has no home
+  yet. It lands with that screen in Phase 3, in the same step as the entitlement check, so the button cannot exist
+  without the check it calls.
 - OD-10 (Pro verification backend) is new and blocks the Phase 3 billing step: it needs a chosen host for the
   verification endpoint, a Google Cloud service account with Play Developer API access, a Play Console
   subscription product, and a Play Integrity project, none of which exist yet. Until they do, the app has no

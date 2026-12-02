@@ -238,3 +238,17 @@ added here in the change that settles them.
   never behind a runtime flag, a dart-define, a build
   flavor or a debug menu that a shipped build carries.
   There is no bypass to switch on.
+- v1 has no app account (section 10, D-007), so the
+  server keys an entitlement to the Play purchase token
+  and the Google account Play reports for it. "Sign-in"
+  in this section means the Play account in use on the
+  device: a change of that account triggers the same
+  re-check a launch does.
+- One entry point owns the check. App start, a Play
+  account change, a Pro feature being used and the
+  Restore purchases button all call the same module, so
+  a button tap and a launch can never disagree.
+- No screen shows Free to a subscriber while a re-check
+  is still running: it renders the last server-verified
+  state until the answer arrives, then follows the
+  answer.
