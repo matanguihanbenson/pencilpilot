@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../features/account/profile_screen.dart';
 import '../features/gallery/gallery_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/library/library_screen.dart';
@@ -7,8 +8,7 @@ import '../features/outline/outline_studio_screen.dart';
 
 typedef _Tab = ({String label, IconData icon, IconData selectedIcon});
 
-/// The four bottom-navigation destinations from spec Section 3. Each tab is its
-/// own feature screen, and the flow routes (lessons, paywall, settings, trace)
+/// The bottom-navigation destinations. Each tab is its own feature screen, and the flow routes (lessons, paywall, settings, trace)
 /// stay out of the tab bar so a tab always keeps its place.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -18,6 +18,7 @@ class AppShell extends StatefulWidget {
     (label: 'Library', icon: Icons.grid_view_outlined, selectedIcon: Icons.grid_view),
     (label: 'Create', icon: Icons.add_a_photo_outlined, selectedIcon: Icons.add_a_photo),
     (label: 'Gallery', icon: Icons.collections_outlined, selectedIcon: Icons.collections),
+    (label: 'Profile', icon: Icons.person_outline, selectedIcon: Icons.person),
   ];
 
   @override
@@ -37,6 +38,7 @@ class _AppShellState extends State<AppShell> {
           LibraryScreen(),
           OutlineStudioScreen(),
           GalleryScreen(),
+          ProfileScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(

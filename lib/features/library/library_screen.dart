@@ -7,6 +7,7 @@ import '../../core/models/drawing.dart';
 import '../../core/models/guide_source.dart';
 import '../../core/state/catalog_state.dart';
 import '../../core/state/guide_provider.dart';
+import '../../shared/account/cloud_backup.dart';
 import '../../shared/format/date_label.dart';
 import '../../shared/toast/toast_queue.dart';
 import '../../shared/widgets/drawing_grid.dart';
@@ -14,6 +15,7 @@ import '../../shared/widgets/drawing_tile.dart';
 import '../../shared/widgets/empty_state.dart';
 
 const librarySearchKey = ValueKey('library-search');
+const libraryBackupKey = ValueKey('library-backup');
 
 /// The user's own drawings, with search and a delete that can be undone. This is
 /// the management view: find a drawing, reopen it in trace, or remove it.
@@ -46,6 +48,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Library', maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          IconButton(
+            key: libraryBackupKey,
+            tooltip: 'Back up to cloud',
+            onPressed: () => requestCloudBackup(context, ref),
+            icon: const Icon(Icons.cloud_upload_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [

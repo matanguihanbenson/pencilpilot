@@ -37,8 +37,12 @@ folder. Pages compose; repositories hold data access.
 - Every error has a code, a cause and a fix. No generic
   failure message ever ships. Every mutation shows a
   toast through the one shared system; nothing is silent.
-- Local-first and offline: no backend, no account, no
-  photo ever leaves the device in v1.
+- Local-first and offline: no photo ever leaves the
+  device in v1. Guest-first accounts are allowed only as
+  D-073 to D-075 record: sign-in is asked for at cloud
+  backup and at a subscription, never before, and the
+  account session is local until the account service
+  exists (OD-13).
 - Copy: no em-dashes, American English, never invent copy.
 
 ## QA and reporting
@@ -47,6 +51,8 @@ done. Report pass/fail per gate, what was built and what
 failed, duplications removed, and versions installed.
 
 ## What NOT to do
-Do not invent anything not in the spec. No ads, accounts,
-backend or digital canvas in v1. Do not push or publish
+Do not invent anything not in the spec. No ads, no digital
+canvas, and no backend or cloud storage until OD-13 is
+decided; guest-first accounts exist only as D-073 to D-075
+record. Do not push or publish
 to Google Play - riv publishes. Touch no other repo.

@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../core/app_info.dart';
+import '../../core/state/account_state.dart';
+import '../../shared/account/account_gate.dart';
+import '../../shared/toast/toast_queue.dart';
 
 const paywallCtaKey = ValueKey('paywall-cta');
 const paywallRestoreKey = ValueKey('paywall-restore');
 
-/// What Pro will include, shown with no way to buy yet. Purchases and the
-/// entitlement check are Phase 3 behind a server (D-048, D-052), so this screen
-/// deliberately has no store call, no price and no unlock: a button that cannot
-/// complete a purchase would be worse than a clear note.
-class PaywallScreen extends StatelessWidget {
+/// What Pro will include. Purchases and the entitlement check are Phase 3
+/// behind a server (D-048, D-052), so this screen has no store call, no price
+/// and no unlock. A guest is asked to sign in first, because a subscription
+/// needs an account (D-075); once signed in, the screen says plainly that
+/// purchases open in a later update.
+class PaywallScreen extends ConsumerWidget {
   const PaywallScreen({super.key});
 
   static const List<({String label, String free, String pro})> _rows = [
@@ -22,8 +27,9 @@ class PaywallScreen extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final signedIn = ref.watch(accountProvider).isSignedIn;
 
     return Scaffold(
       appBar: AppBar(
@@ -101,11 +107,18 @@ class PaywallScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          const FilledButton(
-            key: paywallCtaKey,
-            onPressed: null,
-            child: Text('Purchases open in a later update'),
-          ),
+          if (signedIn)
+            const FilledButton(
+              key: paywallCtaKey,
+              onPressed: null,
+              child: Text('Purchases open in a later update'),
+            )
+          else
+            FilledButton(
+              key: paywallCtaKey,
+              onPressed: () => _signInToSubscribe(context, ref),
+              child: const Text('Sign in to continue'),
+            ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             'Nothing is charged today. Pro is never switched on by this app alone: it comes from a store purchase checked by our server.',
@@ -127,5 +140,21 @@ class PaywallScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// The purchase gate: an account comes before any store call, and the sheet
+  /// explains why. After signing in the screen states the purchase is still to
+  /// come, rather than leaving the button looking broken.
+  Future<void> _signInToSubscribe(BuildContext context, WidgetRef ref) async {
+    final signedIn = await requireAccount(
+      context,
+      ref,
+      reason: 'to subscribe to PencilPilot Pro',
+    );
+    if (!signedIn || !context.mounted) return;
+
+    ref.read(toastQueueProvider.notifier).success(
+          'You are signed in. Purchases open in a later update.',
+        );
   }
 }

@@ -87,8 +87,20 @@ added here in the change that settles them.
   of use, with a one-sentence explanation first. Denial
   never dead-ends a flow.
 - Camera frames and user photos never leave the device
-  in v1. No account, no ads, no data sale, ever, without
-  a new recorded decision.
+  in v1. No ads and no data sale, ever, without a new
+  recorded decision.
+- Guest first: no account is asked for before it is
+  needed. The only two gates are cloud backup and a
+  subscription (D-075), and backing out of either leaves
+  the guest working exactly as before.
+- An account never becomes a condition for drawing,
+  tracing, saving locally or reading the library. A
+  signed-in session keeps drawings on the device, and
+  signing out never removes them.
+- No sign-in action ships that cannot complete: an
+  account service, an OAuth client or a store flow that
+  does not exist yet is shown as unavailable with a
+  sentence saying why, never as a button that fails.
 
 ## 9. Copy and feedback
 - No em-dashes in user-facing copy. American English.

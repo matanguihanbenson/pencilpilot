@@ -819,3 +819,32 @@ held exit closes it and restores the screen, the mode holds upright and sideways
 studio offers paper mode only once an outline exists, and the studio hands it exactly the outline it just converted.
 
 170 tests passing, analyze clean.
+
+## Guest-first accounts and the profile screen
+
+Riv asked for no sign-in upfront: a guest draws, traces and keeps drawings on the device, and an account is asked for
+only at the two moments one is needed.
+
+**Account surface.** The new account feature has a bottom-navigation Profile tab. A guest sees a login placeholder that
+says what staying a guest costs (nothing local) and what it unlocks (cloud backup and Pro), with one Sign in action. A
+signed-in user sees an avatar initial, display name, email, the method, the drawing count and Sign out. Signing out
+returns the placeholder and never touches drawings.
+
+**Signing in.** One sheet is used by every gate: it explains the reason, offers Continue with Google (shown disabled
+because no OAuth client or account service exists yet, OD-13) and an email field with Continue with email, which signs
+in or creates the profile in one action and validates the address instead of accepting an impossible one.
+
+**The two gates.** Cloud backup sits in the library bar, the gallery bar and the profile, and goes through one shared
+`requireAccount`; a guest signs in first, and only then is told the backup service is not connected. The paywall's guest
+action is now Sign in to continue, and a signed-in user sees the existing read-only purchase note. Backing out of either
+sheet leaves the guest exactly where they were.
+
+**What is not wired.** The session lives in memory, as drawings and preferences do, and the cloud store and account
+service are OD-13. No credential is in the app or the repository, and no sign-in action claims to have verified an
+address it did not.
+
+Tests: account state (guest default, email normalizes to a profile, invalid address refused, sign out), profile guest and
+signed-in states, the sheet, a refused address, drawings surviving sign-in and sign-out, both cloud gates, the paywall
+gate in both states, and Profiles presence in the shell.
+
+184 tests passing, analyze clean.

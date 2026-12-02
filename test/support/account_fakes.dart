@@ -1,0 +1,23 @@
+import 'package:flutter_riverpod/misc.dart';
+import 'package:pencilpilot/core/models/account.dart';
+import 'package:pencilpilot/core/state/account_state.dart';
+
+const signedInAccount = Account(
+  id: 'account-riv.draws@example.com',
+  email: 'riv.draws@example.com',
+  displayName: 'Riv Draws',
+  method: AccountMethod.email,
+);
+
+/// Starts a test already signed in, without going through the sheet.
+class _SignedInAccount extends AccountController {
+  _SignedInAccount(this.account);
+
+  final Account account;
+
+  @override
+  AccountState build() => AccountState(account: account);
+}
+
+Override signedInOverride([Account account = signedInAccount]) =>
+    accountProvider.overrideWith(() => _SignedInAccount(account));

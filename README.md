@@ -7,6 +7,10 @@ The picture on the screen is a guide; the drawing stays on the paper.
 Android first. Everything runs on the device: no account, no backend, and no
 photo leaves the phone.
 
+Start as a guest: draw, trace and save without an account. Sign-in is asked for only at
+cloud backup or a subscription, and the profile tab shows either your account or the guest
+placeholder. Drawings stay on the device either way.
+
 The brand is the chosen logo: a pencil mascot on a paper plane over sunny
 yellow, and that yellow is the app's one accent. The launcher icon, the web
 icons and the in-app mascot are all generated from the same artwork by
