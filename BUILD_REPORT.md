@@ -759,3 +759,15 @@ calls them, and never starts; start tracing clears a loaded guide and opens the 
 the studio to its empty state with both actions disabled.
 
 156 tests passing, analyze clean.
+
+### Permissions found and removed while installing
+
+The install check dumped the installed package's permissions and showed the camera plugin had merged in
+`RECORD_AUDIO`, `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` for video capture this app never does. The
+manifest now removes all three with `tools:node="remove"` and declares the microphone not required, so the
+installed package lists `CAMERA` only, plus `INTERNET` from the debug manifest and `ACCESS_NETWORK_STATE` from a
+transitive library (an unprompted normal permission, left alone because removing it risks a SecurityException in
+code this app does not own). See D-068.
+
+The permission check also needed `compileSdk 37`: permission_handler 13.0.2 publishes its AAR against API 37,
+Android 37 is installed on this machine, and `targetSdk` is untouched.

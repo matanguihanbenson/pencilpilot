@@ -1,9 +1,20 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- The trace stage shows the live preview behind the overlay, so the camera
          is the one permission this feature uses. A device without a camera can
          still install and run on the flat backdrop. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- The camera plugin merges this in for video, but the preview only draws
+         frames and the camera starts with audio off, so the app asks for
+         nothing it does not use (D-065, rules.md section 13). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <!-- Same reason: the plugin declares these for capturing video to storage,
+         which this app never does. It reads a photo the user picks through the
+         system picker and streams camera frames, nothing more. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <application
         android:label="PencilPilot"
         android:name="${applicationName}"
