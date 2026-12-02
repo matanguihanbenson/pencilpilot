@@ -633,3 +633,27 @@ billing decision with money attached.
 rule and decision change only. The paywall stays read only until the server check exists (OD-10).
 
 Analyze clean, 140 tests passing.
+
+## No other app named in anything public-facing
+
+Riv's correction on 2 Dec 2026 (D-060): PencilPilot is our own app, never "inspired by", "a clone of" or "based
+on" another app, and no other app or product is named anywhere a user can read it. Section 11 of rules.md now says
+that explicitly; before, it banned naming one, which "inspired by" could be argued around.
+
+**Audited, with evidence:**
+
+- `git grep -i vandraw` over every tracked file: no match, including README, `lib/`, `rules.md`, `pubspec.yaml`,
+  the Android manifest and label, the iOS display name, `web/index.html` and `web/manifest.json`.
+- Commit messages in every branch: no match.
+- GitHub: description and homepage are empty and there are no topics; the repository is private.
+- The in-app text names only PencilPilot, and the README opens with "PencilPilot is our own Flutter trace-drawing
+  app".
+- Provenance stays in DECISIONS.md, which is internal, as D-045 and D-060 already require.
+- The checked-out folder on disk is named after the other app. That is not public-facing and does not touch the
+  repository, the app or any store copy; renaming it is riv's choice and was not done here, because it would
+  break the IDE paths and the generated iOS environment files that point at it.
+
+Code and features are unchanged by this step: entries in README, `lib/` and the platform files already named only
+PencilPilot.
+
+Analyze clean, 140 tests passing.

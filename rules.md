@@ -147,8 +147,11 @@ added here in the change that settles them.
 - Never name another app, product or company in anything
   public-facing: the repository description, README, store
   listing, screenshots or in-app text. PencilPilot is
-  described only as our own app. Provenance belongs in the
-  internal DECISIONS.md log, nowhere else (D-045).
+  described only as our own app, never as inspired by, a
+  clone of, or based on another app, and no such
+  comparison appears anywhere a user can read it.
+  Provenance belongs in the internal DECISIONS.md log,
+  nowhere else (D-045, D-060).
 
 ## 12. Responsive layout
 - No fixed pixel size and no fixed position for anything
