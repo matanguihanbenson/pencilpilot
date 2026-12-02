@@ -695,3 +695,21 @@ differ from the fake photo's, and the studio tests assert that the preview rende
 than the photo's, on `AppColors.paper` after converting and on `AppColors.charcoalRaised` before.
 
 143 tests passing, analyze clean.
+
+## Start tracing requires an outline
+
+Riv's direction on 2 Dec 2026 (D-063): a brand new user could tap Start tracing and land in a camera session
+with nothing to trace. Start tracing now opens the outline studio when no outline is loaded and the trace
+route only when one is, and the trace screen shows a "No outline yet" offer with one action, "Choose an outline",
+over the dimmed camera preview instead of a bare paper sheet.
+
+The empty state sits above the stage, not inside its transform, so it does not zoom, turn or fade with the
+preview, and its charcoal scrim keeps the light text readable against whatever the camera sees. The old Start
+tracing cleared a loaded guide; it now keeps it, so a loaded outline goes straight to the stage.
+
+Tests changed with the behaviour: home pins both branches (studio when empty, stage when an outline is loaded),
+a new trace test pins the offer, its action opening the studio, and the stage appearing once an outline exists,
+and the stage, transform and layout tests now load `stageGuide` because a session with no outline has no sheet
+to measure.
+
+147 tests passing, analyze clean.

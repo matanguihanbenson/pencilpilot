@@ -135,10 +135,10 @@ void main() {
     });
 
     testWidgets('sizes the stand-in paper from the stage instead of a fixed block', (tester) async {
-      await pumpTraceScreen(tester, surface: const Size(400, 700));
+      await pumpTraceScreen(tester, surface: const Size(400, 700), guide: stageGuide);
       final onPhone = tester.getSize(find.byType(AspectRatio));
 
-      await pumpTraceScreen(tester, surface: const Size(900, 900));
+      await pumpTraceScreen(tester, surface: const Size(900, 900), guide: stageGuide);
       final onTablet = tester.getSize(find.byType(AspectRatio));
 
       expect(onPhone.width, greaterThan(0));

@@ -64,7 +64,11 @@ void main() {
   });
 
   testWidgets('a live resize re-lays the bar out without rebuilding the state', (tester) async {
-    final ref = await pumpTraceScreen(tester, surface: const Size(360, 720));
+    final ref = await pumpTraceScreen(
+      tester,
+      surface: const Size(360, 720),
+      guide: stageGuide,
+    );
     await tester.pumpAndSettle();
 
     // Stacked on the phone.

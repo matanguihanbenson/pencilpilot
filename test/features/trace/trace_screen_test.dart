@@ -83,7 +83,7 @@ void main() {
 
     testWidgets('an allowed camera puts the live preview under a working overlay', (tester) async {
       final port = FakeCameraPort(cameraPresent: true);
-      final ref = await pumpTraceScreen(tester, port: port);
+      final ref = await pumpTraceScreen(tester, port: port, guide: stageGuide);
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Continue'));

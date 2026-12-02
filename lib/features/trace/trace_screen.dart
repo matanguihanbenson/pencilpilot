@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/router.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/state/catalog_state.dart';
 import '../../core/state/guide_provider.dart';
 import '../../shared/toast/toast_queue.dart';
+import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/guide_art.dart';
 import 'camera/camera_permission_dialog.dart';
 import 'camera/plugin_camera_port.dart';
@@ -29,9 +31,9 @@ import 'widgets/trace_stage.dart';
 /// holds on a small phone, a tablet, a foldable cover screen and a landscape
 /// phone alike (D-047).
 ///
-/// The guide comes from `traceGuideProvider`, set by home, the outline studio,
-/// a lesson or the library before this route opens. With no guide the sheet
-/// stays blank, which is what the start action on home shows.
+/// The guide comes from `traceGuideProvider`, set by the outline studio, a
+/// lesson or the library before this route opens. With no guide the stage asks
+/// for one, so a trace session can never start with nothing to trace (D-063).
 class TraceScreen extends ConsumerStatefulWidget {
   const TraceScreen({super.key});
 
@@ -40,6 +42,7 @@ class TraceScreen extends ConsumerStatefulWidget {
 }
 
 const traceSaveKey = ValueKey('trace-save');
+const traceChooseOutlineKey = ValueKey('trace-choose-outline');
 
 class _TraceScreenState extends ConsumerState<TraceScreen> with WidgetsBindingObserver {
   TraceCameraSession? _camera;
@@ -157,29 +160,55 @@ class _TraceScreenState extends ConsumerState<TraceScreen> with WidgetsBindingOb
       body: Column(
         children: [
           Expanded(
-            child: TraceStage(
-              backdrop: TraceBackdrop(liveView: _camera?.liveView),
-              template: FractionallySizedBox(
-                widthFactor: AppRatios.standInTemplateInset,
-                heightFactor: AppRatios.standInTemplateInset,
-                child: Center(
-                  // A ratio, not a footprint: the sheet keeps its shape and
-                  // takes its size from the stage, so no phone or tablet shows
-                  // the same fixed block.
-                  child: AspectRatio(
-                    aspectRatio: AppRatios.standInTemplate,
-                    child: ColoredBox(
-                      color: AppColors.paper,
-                      child: guide == null
-                          ? const SizedBox.expand()
-                          : Padding(
-                              padding: const EdgeInsets.all(AppSpacing.md),
-                              child: GuideArt(guide: guide),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                TraceStage(
+                  backdrop: TraceBackdrop(liveView: _camera?.liveView),
+                  // With no outline there is nothing to trace yet, so the stage
+                  // carries no sheet at all rather than a blank one (D-063).
+                  template: guide == null
+                      ? const SizedBox.shrink()
+                      : FractionallySizedBox(
+                          widthFactor: AppRatios.standInTemplateInset,
+                          heightFactor: AppRatios.standInTemplateInset,
+                          child: Center(
+                            // A ratio, not a footprint: the sheet keeps its
+                            // shape and takes its size from the stage, so no
+                            // phone or tablet shows the same fixed block.
+                            child: AspectRatio(
+                              aspectRatio: AppRatios.standInTemplate,
+                              child: ColoredBox(
+                                color: AppColors.paper,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(AppSpacing.md),
+                                  child: GuideArt(guide: guide),
+                                ),
+                              ),
                             ),
+                          ),
+                        ),
+                ),
+                // Above the stage, not inside its transform, so the offer
+                // stays still while the preview moves and the scrim keeps it
+                // readable over whatever the camera sees.
+                if (guide == null)
+                  ColoredBox(
+                    color: AppColors.charcoalScrim,
+                    child: EmptyState(
+                      icon: Icons.image_outlined,
+                      title: 'No outline yet',
+                      message:
+                          'Choose a photo and PencilPilot turns its edges into lines you can trace.',
+                      action: FilledButton.icon(
+                        key: traceChooseOutlineKey,
+                        onPressed: () => Navigator.of(context).pushNamed(AppRoutes.outlineStudio),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: const Text('Choose an outline'),
+                      ),
                     ),
                   ),
-                ),
-              ),
+              ],
             ),
           ),
           const TraceControls(),

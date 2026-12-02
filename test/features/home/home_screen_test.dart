@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pencilpilot/core/models/guide_source.dart';
 import 'package:pencilpilot/core/state/guide_provider.dart';
 import 'package:pencilpilot/features/home/home_screen.dart';
 import 'package:pencilpilot/features/trace/widgets/trace_stage.dart';
@@ -34,13 +35,29 @@ void main() {
     expect(find.text('First lines'), findsOneWidget);
   });
 
-  testWidgets('start tracing opens a blank trace sheet', (tester) async {
+  testWidgets('start tracing with no outline asks for one first', (tester) async {
     final ref = await pumpScreen(tester, const HomeScreen());
 
     await tester.tap(find.byKey(homeStartTracingKey));
     await tester.pumpAndSettle();
 
-    expect(find.byType(TraceStage), findsOneWidget);
+    // The camera session waits until there is an outline to trace.
+    expect(find.text('Outline Studio'), findsOneWidget);
+    expect(find.byType(TraceStage), findsNothing);
     expect(ref.read(traceGuideProvider), isNull);
+  });
+
+  testWidgets('start tracing with an outline opens the trace sheet', (tester) async {
+    final ref = await pumpScreen(tester, const HomeScreen());
+    ref.read(traceGuideProvider.notifier).show(
+          const GuideSource.motif(title: 'House plant', motif: GuideMotif.rings),
+        );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(homeStartTracingKey));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TraceStage), findsOneWidget);
+    expect(ref.read(traceGuideProvider)?.title, 'House plant');
   });
 }

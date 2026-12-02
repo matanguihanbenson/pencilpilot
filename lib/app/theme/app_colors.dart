@@ -14,6 +14,9 @@ abstract final class AppColors {
   static const line = Color(0xFFE2D7C3);
   static const amber = Color(0xFFE3A03B);
   static const danger = Color(0xFFC2413A);
+  /// Charcoal at most of its opacity, laid over a live preview so light text
+  /// stays readable against whatever the camera is pointing at.
+  static const charcoalScrim = Color(0xE61C1916);
   static const success = Color(0xFF2E7D5B);
 }
 

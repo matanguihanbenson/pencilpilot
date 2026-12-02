@@ -22,6 +22,8 @@ photo leaves the phone.
   the plan screen and the restore entry point.
 - **Paywall.** What Pro will include, read only until the store and the server
   check exist.
+- **Start tracing.** Needs an outline: with none loaded it opens the studio to
+  pick one, and the stage itself asks for one instead of showing a blank sheet.
 - **Trace stage.** The template is composited over the stage, panned, scaled and
   turned about its center, and mirrored horizontally, with the transform owned
   by one controller.

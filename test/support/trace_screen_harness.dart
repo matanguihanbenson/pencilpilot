@@ -2,11 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pencilpilot/app/theme/app_theme.dart';
+import 'package:pencilpilot/core/models/guide_source.dart';
+import 'package:pencilpilot/core/state/guide_provider.dart';
 import 'package:pencilpilot/features/trace/camera/plugin_camera_port.dart';
 import 'package:pencilpilot/features/trace/trace_screen.dart';
 
 import 'fake_camera_port.dart';
 import 'ref_probe.dart';
+
+/// The outline a stage, transform or layout test traces over, so there is a
+/// sheet to measure instead of the choose-an-outline offer.
+const stageGuide = GuideSource.motif(title: 'House plant', motif: GuideMotif.rings);
 
 /// Boots the real screen so every assertion is about a tap on the real control
 /// reaching the one owner of the session, not about a widget's own copy of it.
@@ -20,11 +26,16 @@ import 'ref_probe.dart';
 /// The camera port is overridden with a fake that reports no camera by default,
 /// which is what the screen must do on a target without one. A test that needs
 /// the live preview passes its own [port].
+///
+/// A test about the stage, the transform or the controls loads a [guide] first,
+/// because a session with no outline shows the choose-an-outline offer instead of
+/// a sheet (D-063).
 Future<WidgetRef> pumpTraceScreen(
   WidgetTester tester, {
   Size surface = const Size(800, 600),
   double textScale = 1,
   FakeCameraPort? port,
+  GuideSource? guide,
 }) async {
   tester.view.physicalSize = surface;
   tester.view.devicePixelRatio = 1;
@@ -53,5 +64,11 @@ Future<WidgetRef> pumpTraceScreen(
     ),
   );
 
-  return captured!;
+  final ref = captured!;
+  if (guide != null) {
+    ref.read(traceGuideProvider.notifier).show(guide);
+    await tester.pumpAndSettle();
+  }
+
+  return ref;
 }
