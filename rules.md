@@ -103,13 +103,19 @@ added here in the change that settles them.
   a mid-range device at the minimum OS. Emulator-only
   results do not count for camera, performance or
   billing gates.
-- Report per phase: what was built, tested and failed,
-  gates pass/fail, duplications removed, shared
-  utilities created, versions installed, analyse and
-  test results. Never claim done on a failed gate.
+- Report per step and per phase: what was built,
+  tested and failed, gates pass/fail, duplications
+  removed, shared utilities created, versions installed,
+  analyse and test results. Every finished step reports
+  the analyze result and the test count, not just the
+  phase. Never claim done on a failed gate.
 - Before every commit, in every step: `flutter analyze`
   clean and the full `flutter test` suite passing. A
   test run skipped for that commit means no commit.
+- Bug-free as far as tests can prove: a behaviour lands
+  with the test that would fail if it broke, and a
+  failing check is fixed at its cause, never skipped,
+  weakened or silenced to make a run pass.
 - Every screen and feature stays in its own module, with
   one implementation per behaviour (section 1). No
   duplicated logic across features, ever.
@@ -117,9 +123,10 @@ added here in the change that settles them.
   as a new module rather than by widening an old one, and
   no secret, key or credential ever ships inside client
   code or a committed file.
-- Smooth use is part of done: no avoidable rebuilds, no
-  work on the frame that can be computed once, and the
-  overlay stays interactive over a live preview.
+- Smooth and optimized use is part of done: no
+  avoidable rebuilds, no work on the frame that can be
+  computed once, and the overlay stays interactive over
+  a live preview.
 - User photos and data stay on-device, and no permission
   is declared that the current feature does not use.
 - Do not push or publish. Riv publishes to Google Play.

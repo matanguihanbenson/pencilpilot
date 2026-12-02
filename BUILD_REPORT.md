@@ -409,3 +409,33 @@ camera tests, so it moved to `test/support/trace_screen_harness.dart` and both f
 
 **Shared utilities created**: `test/support/fake_camera_port.dart`, and `cameraPortProvider` as the single
 override point for every test.
+
+## Quality bar for every step
+
+A standing rule from riv, 2 Dec 2026, recorded as D-052. The bar: smooth and optimized, bug-free as far as
+tests can prove, modular, scalable and secure, one module per screen and feature, no duplicated logic,
+`flutter analyze` clean and the full suite green before every commit, user photos and data on-device with no
+unnecessary permission, and the analyze result with the test count reported in the step it belongs to.
+
+Most of it was already rules.md section 10. Two parts were only implied there and are now written down in the
+same section:
+
+- Bug-free as far as tests can prove: a behaviour lands with the test that would fail if it broke, and a
+  failing check is fixed at its cause, never skipped, weakened or silenced. Section 10 already banned a commit
+  without a green run; this says what the run has to contain.
+- Reporting cadence: every finished step reports its analyze result and test count, not only the phase report.
+
+**Current state against the bar, re-checked in this step**
+
+- Modules: each feature owns its folder (`lib/features/trace/` with `state/`, `camera/` and `widgets/`), and the
+  camera plugin is reached only through `CameraPort` in that feature, so a second consumer moves it to
+  `lib/core/` in the change that adds one.
+- Duplication: none added by the camera work. One helper moved to `test/support/trace_screen_harness.dart` so the
+  controls and screen tests share it instead of copying it, and `cameraPortProvider` is the single override point.
+- Permissions: the release manifest declares `android.permission.CAMERA` only, which is what the preview uses.
+  `INTERNET` appears in the debug and profile manifests alone, where Flutter's own tooling needs it, so no release
+  build asks for it. iOS carries one usage description, for the camera.
+- Secrets: no key, token or credential in the repository or in client code.
+- On-device only: camera frames are painted to a texture and never read, stored or sent anywhere.
+
+Analyze clean, 91 tests passing.
