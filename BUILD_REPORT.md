@@ -866,3 +866,22 @@ the profile is still there; two more prove sign out leaves a guest and that the 
 The account-state tests now assert what is stored on sign in and cleared on sign out.
 
 189 tests passing, analyze clean.
+
+## Drawings survive a relaunch
+
+Saved drawings vanished on relaunch while the account did not. They are now kept in the same pinned `shared_preferences`
+line as the account session, as one versioned JSON document of the drawing records: id, title, created at, motif and
+soft-delete stamp. `main` reads the document before the first frame and hands it to the library, so a relaunch opens with
+the drawings already there instead of an empty gallery filling in a moment later.
+
+Every mutation writes a snapshot: save, soft delete, undo, clear all and restore all. Writes are chained so two quick
+changes cannot land out of order, and a failed write is logged without dropping what is on screen. New ids continue past
+the restored ones, so a relaunch cannot reuse an id and give two drawings the same one. An unreadable document or one from
+another version loads as an empty library rather than crashing, and the version stays in the record for the migration step
+rules.md section 6 asks for. No permission, network call or new dependency was added.
+
+The new persistence test saves a drawing on one launch, waits for the write, disposes that app container and builds the
+next launch over the same store, then proves the same id, title and motif came back. Further tests prove a delete and its
+undo both survive, ids continue after a relaunch, and unreadable or foreign-version documents are ignored safely.
+
+194 tests passing, analyze clean.

@@ -6,6 +6,7 @@ import 'package:pencilpilot/app/router.dart';
 import 'package:pencilpilot/app/theme/app_theme.dart';
 
 import 'account_fakes.dart';
+import 'drawing_fakes.dart';
 import 'ref_probe.dart';
 
 /// Pumps one real screen with the app's own route table, so a tap that opens
@@ -44,7 +45,7 @@ Future<WidgetRef> pumpScreen(
     ProviderScope(
       // A session store that never touches the platform, unless the test brings
       // its own; the real one is exercised by the persistence test.
-      overrides: [emptyAccountStoreOverride(), ...overrides],
+      overrides: [emptyAccountStoreOverride(), emptyDrawingStoreOverride(), ...overrides],
       child: MaterialApp(
         theme: AppTheme.charcoal(),
         routes: routes,
