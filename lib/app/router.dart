@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 
+import '../features/lessons/lesson_player_screen.dart';
+import '../features/lessons/lessons_screen.dart';
+import '../features/outline/outline_studio_screen.dart';
+import '../features/paywall/paywall_screen.dart';
+import '../features/settings/settings_screen.dart';
 import '../features/trace/trace_screen.dart';
 import '../shared/widgets/phase_placeholder.dart';
 import 'app_shell.dart';
 
-/// The complete route inventory from spec Section 3. Adding a name here is a
-/// product decision, so the list stays closed until a recorded decision opens
-/// a screen.
+/// The complete route inventory from spec Section 3, plus the lessons list the
+/// lesson player opens from. Adding a name here is a product decision, so the
+/// list stays closed until a recorded decision opens a screen.
 abstract final class AppRoutes {
   static const home = '/';
   static const settings = '/settings';
   static const templateDetail = '/template';
   static const traceSession = '/trace';
+  static const lessons = '/lessons';
   static const lessonPlayer = '/lesson';
   static const outlineStudio = '/outline';
   static const paywall = '/paywall';
@@ -23,12 +29,13 @@ abstract final class AppRoutes {
 abstract final class AppRouter {
   static final Map<String, WidgetBuilder> routes = <String, WidgetBuilder>{
     AppRoutes.home: (_) => const AppShell(),
-    AppRoutes.settings: (_) => _flow('Settings'),
+    AppRoutes.settings: (_) => const SettingsScreen(),
     AppRoutes.templateDetail: (_) => _flow('Template Detail'),
     AppRoutes.traceSession: (_) => const TraceScreen(),
-    AppRoutes.lessonPlayer: (_) => _flow('Lesson Player'),
-    AppRoutes.outlineStudio: (_) => _flow('Outline Studio'),
-    AppRoutes.paywall: (_) => _flow('Paywall'),
+    AppRoutes.lessons: (_) => const LessonsScreen(),
+    AppRoutes.lessonPlayer: (_) => const LessonPlayerScreen(),
+    AppRoutes.outlineStudio: (_) => const OutlineStudioScreen(),
+    AppRoutes.paywall: (_) => const PaywallScreen(),
   };
 
   /// An unknown route stays on screen instead of dead ending. The app bar keeps

@@ -164,6 +164,13 @@ by D-0xx).
 |---|---|---|
 | D-055 | A legitimate subscriber never loses Pro. Entitlement lives with the Google Play account and on our server, never only on the device. App start, a Play account change, a Pro feature being used and the Restore purchases button all run the same re-check, which restores Pro without a separate step. Logging out and in, closing the app, reinstalling and moving to a new phone on the same Google account bring Pro back. Every purchase is acknowledged, offline keeps the last server-verified state, and an account with no purchase gets a plain message and a restore offer. | A standing rule from riv, 2 Dec 2026, and the same rule as D-049, so it is recorded once. The re-audit found nothing to remove: there is no entitlement code, no purchase client, no account surface and no storage dependency, so no code path can lose or grant Pro. Section 13 gained three clauses the restatement made explicit: how the server keys an entitlement without an app account (the Play purchase token plus the Google account Play reports, since v1 has no account by D-007), that one entry point owns the check so the Settings button and a launch cannot disagree, and that a re-check in flight never flips a subscriber to Free. Locked. |
 
+### Session 20 - Full UI before billing (2 Dec 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-056 | Every feature screen is built and interactive before Phase 3 billing: home, outline studio, lessons and the lesson player, library, gallery with a viewer, settings and the paywall. The behaviour is local and on-device, and no screen talks to a backend, a store or an entitlement check. | Riv's direction, 2 Dec 2026, after the phone install: make the app functional and taking shape first and refine later. Screens read from one shared data layer (`lib/core/state/`), so the storage choice (D-031) swaps one implementation rather than rewriting screens. The paywall is read only and says so, because rules.md section 13 forbids offering a purchase that cannot complete. UI copy on the new screens is provisional and raised as OD-11 for riv. Locked. |
+| D-057 | The outline studio uses `image_picker` 1.2.4 to choose a photo and `image` 4.13.1 to convert it to ink lines on the device, reached only through `PhotoPickerPort` and `OutlineConverter` so a test never touches a plugin or an isolate. | Photo to sketch is the one screen that needs a photo source and a converter, and both are pinned. `image_picker` is the official plugin and needs no storage permission on Android's photo picker; `image` is pure Dart, so the same conversion runs on web and in tests. The conversion caps its working size at 1100 px and runs off the frame thread. Rejected alternative: converting on a server, which would break the on-device promise (D-006). The camera package's own image stream was not reused because the studio starts from a photo, not from a live session. Locked. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to
@@ -190,6 +197,8 @@ by D-0xx).
 - The Settings screen is still a `PhasePlaceholder`, so the Restore purchases button the Pro rule requires has no home
   yet. It lands with that screen in Phase 3, in the same step as the entitlement check, so the button cannot exist
   without the check it calls.
+- OD-11 (UI copy on the new screens): every label, hint and empty-state sentence added with the full UI is provisional,
+  written to make the screens usable and reviewable. Riv owns the final wording, and no new marketing copy was invented.
 - OD-10 (Pro verification backend) is new and blocks the Phase 3 billing step: it needs a chosen host for the
   verification endpoint, a Google Cloud service account with Play Developer API access, a Play Console
   subscription product, and a Play Integrity project, none of which exist yet. Until they do, the app has no

@@ -252,3 +252,7 @@ added here in the change that settles them.
   is still running: it renders the last server-verified
   state until the answer arrives, then follows the
   answer.
+- A paywall never offers a purchase that cannot be
+  completed. Until the server-verified check exists, the
+  plan screen is read only, says so in plain words, and
+  has no store call, no price and no unlock.

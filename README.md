@@ -9,6 +9,19 @@ photo leaves the phone.
 
 ## Built so far
 
+- **Home.** The start action, the two ways to make a guide, the plan screen, and
+  the drawings saved most recently.
+- **Outline studio.** Choose a photo, set how much detail to keep, convert it to
+  ink lines on the device, then trace over it.
+- **Lessons.** Three step-by-step packs, each ending in a trace session with its
+  own guide loaded.
+- **Library.** Every saved drawing, searchable, reopenable, and deletable with
+  an undo.
+- **Gallery.** Saved drawings shown as pages you can swipe through.
+- **Settings.** Grid and default opacity for new sessions, clearing drawings,
+  the plan screen and the restore entry point.
+- **Paywall.** What Pro will include, read only until the store and the server
+  check exist.
 - **Trace stage.** The template is composited over the stage, panned, scaled and
   turned about its center, and mirrored horizontally, with the transform owned
   by one controller.
@@ -23,7 +36,10 @@ photo leaves the phone.
 Where the camera cannot start (the web build, an emulator, a device with no
 camera, or a denied permission) the stage falls back to a flat surface and a
 paper stand-in, with the failure named by its code, so the screen still works.
-Real template content arrives with the image work.
+
+Drawings and settings are held in memory for now: the storage library is chosen
+in its own spike, and every screen reads one data layer, so that choice swaps an
+implementation rather than the screens. Nothing is uploaded.
 
 ## Running it
 

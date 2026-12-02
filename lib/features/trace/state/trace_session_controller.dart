@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/logging/app_log.dart';
+import '../../../core/state/user_preferences.dart';
 import 'trace_session_state.dart';
 
 /// The single owner of overlay state (spec Section 5, DECISIONS.md D-008).
@@ -13,8 +14,15 @@ final traceSessionProvider =
     NotifierProvider<TraceSessionController, TraceSessionState>(TraceSessionController.new);
 
 class TraceSessionController extends Notifier<TraceSessionState> {
+  /// A new session starts the way Settings says it should: the saved default
+  /// opacity, and the grid already on if the user asked for it. Read once on
+  /// build, so a later preference change never moves a running session.
   @override
-  TraceSessionState build() => const TraceSessionState();
+  TraceSessionState build() {
+    final preferences = ref.read(userPreferencesProvider);
+    final starting = const TraceSessionState().setOpacity(preferences.defaultOpacity);
+    return preferences.startWithGrid ? starting.toggleGrid() : starting;
+  }
 
   void applyGesture({
     Offset panDelta = Offset.zero,

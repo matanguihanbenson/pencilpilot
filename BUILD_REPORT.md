@@ -537,3 +537,55 @@ Not verified: no Play Console product, service account, Play Integrity project o
 so restore on reinstall, on a new phone, on an account change and offline behaviour could not be exercised at all.
 
 Analyze clean, 95 tests passing.
+
+## Full UI before billing
+
+Riv's direction on 2 Dec 2026, after the phone install: build every feature screen and make it interactive
+before Phase 3 billing, using local, on-device behaviour only (D-056). No backend, no store call and no
+entitlement check was added.
+
+**What was built**
+
+- A shared data layer, so screens never duplicate state: `lib/core/models/` (guide source, drawing, guide
+  template, lesson pack and step), `lib/core/data/sample_catalog.dart` (guides and lesson packs as data),
+  `lib/core/state/` (drawings controller with soft delete and restore, catalogue providers, selected lesson,
+  trace guide, local preferences).
+- `HomeScreen`: the start action, photo to sketch, lessons, Pro, and the four most recent drawings.
+- `OutlineStudioScreen` with `OutlineController`: pick a photo through `PhotoPickerPort`, choose detail,
+  convert through `OutlineConverter` (decode, honour orientation, cap at 1100 px, Sobel edges, ink on a
+  transparent page, `compute`d off the frame thread), then open the trace route with the outline as the guide.
+  Failures use `PP-IMG-001`, `PP-IMG-002` and `PP-IMG-003`.
+- `LessonsScreen` and `LessonPlayerScreen`: the packs as cards, one step at a time with Back and Next, the last
+  step opening a trace session with the lesson's guide.
+- `LibraryScreen`: search, open in trace, delete with an Undo toast, and empty states for both "nothing saved"
+  and "no matches".
+- `GalleryScreen` and `GalleryViewerScreen`: the drawings as pages swiped full screen, with the date.
+- `SettingsScreen`: start-with-grid and default opacity (both read by `TraceSessionController.build`), clear all
+  drawings with a confirmation and an Undo toast, the plan row, a disabled Restore purchases row with the
+  reason, and the version.
+- `PaywallScreen`: the Free and Pro comparison, with a disabled call to action and no price, no store call and
+  no unlock, because a purchase that cannot complete is worse than a note (rules.md section 13).
+- Shell and router now open the real screens; `/lessons` is added to the route table.
+- The trace stage shows the guide it is given (`Image.memory` for a converted photo, a motif painter
+  otherwise) and gained a save action that writes a drawing and offers Undo.
+- Shared widgets so the screens do not each re-implement them: `SectionHeader`, `EmptyState`, `GuideArt` with
+  the motif painter, `DrawingTile`, `DrawingGrid` (column count from the available width), and one
+  `shortDateLabel`.
+- `image_picker` 1.2.4 and `image` 4.13.1 pinned (D-057); iOS gains `NSPhotoLibraryUsageDescription` for the
+  picker. Android needs no new permission: the picker uses the system photo picker.
+
+**What was tested**
+
+- 140 tests passing, `flutter analyze` clean. 45 new tests: home, library, gallery, lessons and player,
+  settings, paywall, the outline studio over fake picker and converter, the conversion itself (ink produced,
+  blank photo becomes `PP-IMG-003`, junk bytes become `PP-IMG-001`, large photo size preserved), the trace save
+  with its Undo, and a responsive pass over every new screen at 280 x 640 with text scale 3 and at 1280 x 800.
+- The route test still opens every route, including the lesson player with nothing selected, which shows a
+  guided empty state rather than failing.
+
+**Duplications found and removed**: a second date formatter in the library was replaced with the shared
+`shortDateLabel`, and both the trace test helper and the new screens share one pump helper.
+
+**Not verified**: no device was used for this step, so the photo picker was only exercised through its fake
+port, and the conversion ran in tests at small sizes rather than on a phone-sized photo. Nothing is persisted,
+so a restart loses the drawings and settings, which is the open storage decision (D-031).

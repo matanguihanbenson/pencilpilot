@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>PencilPilot needs the camera to show your paper under the picture.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>PencilPilot reads the photo you pick so it can turn its edges into a guide on this device.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

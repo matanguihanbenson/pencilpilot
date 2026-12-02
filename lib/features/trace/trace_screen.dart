@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../core/state/catalog_state.dart';
+import '../../core/state/guide_provider.dart';
+import '../../shared/toast/toast_queue.dart';
+import '../../shared/widgets/guide_art.dart';
 import 'camera/camera_permission_dialog.dart';
 import 'camera/plugin_camera_port.dart';
 import 'camera/trace_camera_session.dart';
@@ -24,12 +28,18 @@ import 'widgets/trace_stage.dart';
 /// does not need and the paper block is a ratio of that space, so the screen
 /// holds on a small phone, a tablet, a foldable cover screen and a landscape
 /// phone alike (D-047).
+///
+/// The guide comes from `traceGuideProvider`, set by home, the outline studio,
+/// a lesson or the library before this route opens. With no guide the sheet
+/// stays blank, which is what the start action on home shows.
 class TraceScreen extends ConsumerStatefulWidget {
   const TraceScreen({super.key});
 
   @override
   ConsumerState<TraceScreen> createState() => _TraceScreenState();
 }
+
+const traceSaveKey = ValueKey('trace-save');
 
 class _TraceScreenState extends ConsumerState<TraceScreen> with WidgetsBindingObserver {
   TraceCameraSession? _camera;
@@ -109,20 +119,47 @@ class _TraceScreenState extends ConsumerState<TraceScreen> with WidgetsBindingOb
     setState(() {});
   }
 
+  /// Saves what is on the sheet as a drawing, and offers the undo that every
+  /// delete carries (rules.md section 9). The guide is what names it, so a traced
+  /// photo and a lesson both produce a titled drawing.
+  void _save() {
+    final guide = ref.read(traceGuideProvider);
+    final drawings = ref.read(drawingsProvider.notifier);
+    final drawing = drawings.save(
+      title: guide?.title ?? 'Untitled drawing',
+      motif: guide?.motif,
+    );
+    ref.read(toastQueueProvider.notifier).success(
+          'Drawing saved',
+          actionLabel: 'Undo',
+          onAction: () => drawings.softDelete(drawing.id),
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final guide = ref.watch(traceGuideProvider);
+
     return Scaffold(
       appBar: AppBar(
         // One ellipsized line, so a large system text setting shortens the
         // title instead of clipping it mid-glyph.
         title: const Text('Trace Session', maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          IconButton(
+            key: traceSaveKey,
+            tooltip: 'Save drawing',
+            onPressed: _save,
+            icon: const Icon(Icons.save_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [
           Expanded(
             child: TraceStage(
               backdrop: TraceBackdrop(liveView: _camera?.liveView),
-              template: const FractionallySizedBox(
+              template: FractionallySizedBox(
                 widthFactor: AppRatios.standInTemplateInset,
                 heightFactor: AppRatios.standInTemplateInset,
                 child: Center(
@@ -131,7 +168,15 @@ class _TraceScreenState extends ConsumerState<TraceScreen> with WidgetsBindingOb
                   // the same fixed block.
                   child: AspectRatio(
                     aspectRatio: AppRatios.standInTemplate,
-                    child: ColoredBox(color: AppColors.paper),
+                    child: ColoredBox(
+                      color: AppColors.paper,
+                      child: guide == null
+                          ? const SizedBox.expand()
+                          : Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: GuideArt(guide: guide),
+                            ),
+                    ),
                   ),
                 ),
               ),

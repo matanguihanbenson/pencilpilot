@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../shared/widgets/phase_placeholder.dart';
+import '../features/gallery/gallery_screen.dart';
+import '../features/home/home_screen.dart';
+import '../features/library/library_screen.dart';
+import '../features/outline/outline_studio_screen.dart';
 
 typedef _Tab = ({String label, IconData icon, IconData selectedIcon});
 
-/// The four bottom-navigation destinations from spec Section 3. Content inside
-/// each destination is built in its feature phase; this shell only proves the
-/// navigation contract and keeps the flow routes out of the tab bar.
+/// The four bottom-navigation destinations from spec Section 3. Each tab is its
+/// own feature screen, and the flow routes (lessons, paywall, settings, trace)
+/// stay out of the tab bar so a tab always keeps its place.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -27,13 +30,14 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: IndexedStack(
-          index: _index,
-          children: [
-            for (final tab in AppShell._tabs) PhasePlaceholder(title: tab.label),
-          ],
-        ),
+      body: IndexedStack(
+        index: _index,
+        children: const <Widget>[
+          HomeScreen(),
+          LibraryScreen(),
+          OutlineStudioScreen(),
+          GalleryScreen(),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,

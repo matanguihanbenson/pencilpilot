@@ -73,6 +73,11 @@ abstract final class AppBreakpoints {
   /// stack, which keeps the bar short on a tall phone and the stage large on a
   /// short landscape screen.
   static const controlsRow = 560.0;
+
+  /// Width at which one more grid column fits. A threshold rather than a tile
+  /// size: the grid divides the width it is given and never builds a tile at
+  /// this number.
+  static const gridTile = 180.0;
 }
 
 abstract final class AppDurations {
