@@ -42,6 +42,8 @@ void main() {
     await _pumpStudio(tester);
 
     expect(find.text('No photo yet'), findsOneWidget);
+    // One pick action, in the empty state, not a second copy in the bar.
+    expect(find.text('Choose photo'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byKey(outlineConvertKey)).onPressed, isNull);
     expect(tester.widget<FilledButton>(find.byKey(outlineUseGuideKey)).onPressed, isNull);
   });
@@ -54,6 +56,8 @@ void main() {
 
     expect(ref.read(outlineControllerProvider).hasPhoto, isTrue);
     expect(find.byKey(outlineImageKey), findsOneWidget);
+    // With a photo chosen the bar offers a replacement.
+    expect(find.text('Choose photo'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byKey(outlineConvertKey)).onPressed, isNotNull);
     expect(tester.widget<FilledButton>(find.byKey(outlineUseGuideKey)).onPressed, isNull);
   });

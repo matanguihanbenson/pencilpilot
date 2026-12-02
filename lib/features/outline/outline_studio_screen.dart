@@ -116,11 +116,14 @@ class OutlineStudioScreen extends ConsumerWidget {
                     runSpacing: AppSpacing.md,
                     alignment: WrapAlignment.center,
                     children: [
-                      OutlinedButton.icon(
-                        onPressed: state.busy ? null : controller.pickPhoto,
-                        icon: const Icon(Icons.photo_library_outlined),
-                        label: const Text('Choose photo'),
-                      ),
+                      // The empty state already carries the pick action, so this
+                      // one only appears once there is a photo to replace.
+                      if (state.hasPhoto)
+                        OutlinedButton.icon(
+                          onPressed: state.busy ? null : controller.pickPhoto,
+                          icon: const Icon(Icons.photo_library_outlined),
+                          label: const Text('Choose photo'),
+                        ),
                       FilledButton(
                         key: outlineConvertKey,
                         onPressed: state.hasPhoto && !state.busy ? controller.convert : null,

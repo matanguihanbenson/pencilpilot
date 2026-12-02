@@ -589,3 +589,20 @@ entitlement check was added.
 **Not verified**: no device was used for this step, so the photo picker was only exercised through its fake
 port, and the conversion ran in tests at small sizes rather than on a phone-sized photo. Nothing is persisted,
 so a restart loses the drawings and settings, which is the open storage decision (D-031).
+
+## Quality bar audit, now that every screen exists
+
+The bar was restated on 2 Dec 2026 (already recorded as D-052 and rules.md section 10). This step re-audited the
+larger app against it rather than restating the rule.
+
+| Checked against the bar | Result |
+|---|---|
+| One module per screen and feature | 10 screens, each inside its own feature folder; no feature imports another feature, and only `lib/app/` composes them |
+| No duplicated logic | one grid delegate (`DrawingGrid`), one date label (`shortDateLabel`), one card, one empty state, one section header, one toast system, one photo picker port and one converter provider |
+| Found and fixed | the outline studio showed two identical pick actions with no photo: the empty state's button and a second one in the controls bar. The bar's button now appears only once there is a photo to replace, and the studio test asserts exactly one pick action in each state |
+| Work outside the frame | the photo conversion runs in `compute` at a capped working size; the only build-time measurement is the opacity readout, sized from the live text style |
+| Permissions | release Android manifest declares the camera only; iOS declares camera and photo library, both in use; the picker needs no Android storage permission |
+| On-device data | photos are read into memory for conversion and never written or sent; drawings and settings are in memory with no network dependency |
+| Secrets | none in code, assets, platform files or CI |
+
+Analyze clean, 140 tests passing.
