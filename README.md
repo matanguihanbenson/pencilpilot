@@ -12,15 +12,18 @@ photo leaves the phone.
 - **Trace stage.** The template is composited over the stage, panned, scaled and
   turned about its center, and mirrored horizontally, with the transform owned
   by one controller.
+- **Live camera preview.** The rear camera is the stage's backdrop once camera
+  access is granted, explained in one sentence before the system asks.
 - **Lock.** Freezes the outline where it was placed, so it cannot shift while a
   finger rests on the phone. Opacity and the grid stay adjustable while locked.
 - **Thirds grid.** A dim guide over the template for judging proportions.
 - **Opacity slider.** Fades the guide from 5% to 100% so the drawing beneath it
   stays visible, with the current value shown in the bar.
 
-The camera preview is not built yet. The stage runs over a flat surface and a
-paper stand-in, and both are stage parameters, so the preview and real template
-content replace them without changing the overlay or the controls.
+Where the camera cannot start (the web build, an emulator, a device with no
+camera, or a denied permission) the stage falls back to a flat surface and a
+paper stand-in, with the failure named by its code, so the screen still works.
+Real template content arrives with the image work.
 
 ## Running it
 

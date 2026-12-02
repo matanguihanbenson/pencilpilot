@@ -2,6 +2,13 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/errors/app_failure.dart';
+
+/// Where the camera preview stands for this session. The screen renders its
+/// fallback from this rather than from a widget's own flag, so a failed start
+/// cannot leave the stage half switched (`TRACE_SESSION_CONTRACT.md`).
+enum TracePreviewStatus { starting, ready, unavailable }
+
 /// Everything the overlay can be. Immutable on purpose: the controller holds the
 /// only reference and replaces it, so no widget can mutate overlay state behind
 /// the controller's back.
@@ -28,6 +35,8 @@ class TraceSessionState {
     this.opacity = defaultOpacity,
     this.locked = false,
     this.showGrid = false,
+    this.preview = TracePreviewStatus.starting,
+    this.cameraFailure,
   });
 
   /// Implementation range, not a product promise: wide enough for a full page
@@ -48,6 +57,8 @@ class TraceSessionState {
   final double opacity;
   final bool locked;
   final bool showGrid;
+  final TracePreviewStatus preview;
+  final AppFailure? cameraFailure;
 
   /// True once the overlay differs from its starting placement.
   bool get isTransformed =>
@@ -94,6 +105,20 @@ class TraceSessionState {
 
   TraceSessionState toggleLock() => _copyWith(locked: !locked);
 
+  /// Adapter only: a frame source exists for this session, so the stage shows
+  /// the live preview and the last failure is cleared.
+  TraceSessionState previewStarted() => _withPreview(TracePreviewStatus.ready, null);
+
+  /// Adapter only: no preview can run, so the stage keeps the flat backdrop and
+  /// carries the coded reason to the screen.
+  TraceSessionState previewFailed(AppFailure failure) =>
+      _withPreview(TracePreviewStatus.unavailable, failure);
+
+  /// Adapter only: the sensor was released for a moment, for example while the
+  /// app is in the background, so the stage drops to the flat backdrop until a
+  /// preview starts again.
+  TraceSessionState previewStopped() => _withPreview(TracePreviewStatus.starting, null);
+
   /// Double-tap and the reset control. Refused while locked, like every other
   /// transform, and it keeps the grid preference because that is a setting.
   TraceSessionState reset() {
@@ -109,6 +134,8 @@ class TraceSessionState {
     double? opacity,
     bool? locked,
     bool? showGrid,
+    TracePreviewStatus? preview,
+    AppFailure? cameraFailure,
   }) {
     return TraceSessionState._(
       offset: offset ?? this.offset,
@@ -118,6 +145,24 @@ class TraceSessionState {
       opacity: opacity ?? this.opacity,
       locked: locked ?? this.locked,
       showGrid: showGrid ?? this.showGrid,
+      preview: preview ?? this.preview,
+      cameraFailure: cameraFailure ?? this.cameraFailure,
+    );
+  }
+
+  /// Preview status needs to clear its failure, which `??` cannot express, so
+  /// the three adapter transitions build the state through one helper.
+  TraceSessionState _withPreview(TracePreviewStatus status, AppFailure? failure) {
+    return TraceSessionState._(
+      offset: offset,
+      scale: scale,
+      rotation: rotation,
+      flipped: flipped,
+      opacity: opacity,
+      locked: locked,
+      showGrid: showGrid,
+      preview: status,
+      cameraFailure: failure,
     );
   }
 
@@ -132,10 +177,21 @@ class TraceSessionState {
         other.flipped == flipped &&
         other.opacity == opacity &&
         other.locked == locked &&
-        other.showGrid == showGrid;
+        other.showGrid == showGrid &&
+        other.preview == preview &&
+        other.cameraFailure == cameraFailure;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(offset, scale, rotation, flipped, opacity, locked, showGrid);
+  int get hashCode => Object.hash(
+        offset,
+        scale,
+        rotation,
+        flipped,
+        opacity,
+        locked,
+        showGrid,
+        preview,
+        cameraFailure,
+      );
 }

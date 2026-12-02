@@ -1,13 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_colors.dart';
+import 'camera/camera_permission_dialog.dart';
+import 'camera/plugin_camera_port.dart';
+import 'camera/trace_camera_session.dart';
+import 'state/trace_session_controller.dart';
+import 'widgets/trace_backdrop.dart';
 import 'widgets/trace_controls.dart';
 import 'widgets/trace_stage.dart';
 
-/// The trace route's screen. The camera half of Phase 1 is blocked on a device
-/// (D-034), so the stage runs over a flat surface and a plain paper block: the
-/// backdrop and the template are already stage parameters (D-040), so the
-/// preview and real template content drop in here without touching the overlay.
+/// The trace route's screen. The stage's backdrop is the live camera preview
+/// once it runs, and the flat surface it shipped with wherever a camera cannot
+/// start (web, an emulator, a desktop build, a denied permission), so the screen
+/// still works on every target (D-050).
 ///
 /// The controls sit under the stage rather than floating over it, so no part of
 /// the traced picture is hidden behind a bar while a finger is on the phone.
@@ -16,8 +24,90 @@ import 'widgets/trace_stage.dart';
 /// does not need and the paper block is a ratio of that space, so the screen
 /// holds on a small phone, a tablet, a foldable cover screen and a landscape
 /// phone alike (D-047).
-class TraceScreen extends StatelessWidget {
+class TraceScreen extends ConsumerStatefulWidget {
   const TraceScreen({super.key});
+
+  @override
+  ConsumerState<TraceScreen> createState() => _TraceScreenState();
+}
+
+class _TraceScreenState extends ConsumerState<TraceScreen> with WidgetsBindingObserver {
+  TraceCameraSession? _camera;
+  bool _explainedAccess = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _camera = TraceCameraSession(
+      port: ref.read(cameraPortProvider),
+      controller: ref.read(traceSessionProvider.notifier),
+    );
+    // After the first frame, so the explanation has a navigator to open on and
+    // the stage is already painted behind it.
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_startCamera()));
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    final camera = _camera;
+    _camera = null;
+    if (camera != null) unawaited(camera.stop());
+    super.dispose();
+  }
+
+  /// A camera released while the app is behind another screen (or in another
+  /// app) is what keeps the preview alive on the next resume, so the sensor is
+  /// handed back on pause and started again on resume.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final camera = _camera;
+    if (camera == null) return;
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.hidden:
+        unawaited(_releaseCamera(camera));
+      case AppLifecycleState.resumed:
+        unawaited(_startCamera());
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        break;
+    }
+  }
+
+  Future<void> _releaseCamera(TraceCameraSession camera) async {
+    await camera.stop();
+    if (!mounted) return;
+    ref.read(traceSessionProvider.notifier).reportPreviewStopped();
+  }
+
+  Future<void> _startCamera() async {
+    final camera = _camera;
+    if (camera == null || camera.isRunning) return;
+
+    if (!await camera.hasCamera()) {
+      camera.reportUnavailable();
+      return;
+    }
+    if (!mounted || !identical(_camera, camera)) return;
+
+    if (!_explainedAccess) {
+      _explainedAccess = true;
+      final allowed = await askForCameraAccess(context);
+      if (!mounted || !identical(_camera, camera)) return;
+      if (!allowed) {
+        camera.reportPermissionDeclined();
+        return;
+      }
+    }
+
+    await camera.start();
+    if (!mounted || !identical(_camera, camera)) return;
+    // The preview widget lives with the adapter, so a rebuild is what hands it
+    // to the stage; the session state itself drives the fallback.
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,12 +117,12 @@ class TraceScreen extends StatelessWidget {
         // title instead of clipping it mid-glyph.
         title: const Text('Trace Session', maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
-      body: const Column(
+      body: Column(
         children: [
           Expanded(
             child: TraceStage(
-              backdrop: ColoredBox(color: AppColors.charcoalRaised),
-              template: FractionallySizedBox(
+              backdrop: TraceBackdrop(liveView: _camera?.liveView),
+              template: const FractionallySizedBox(
                 widthFactor: AppRatios.standInTemplateInset,
                 heightFactor: AppRatios.standInTemplateInset,
                 child: Center(
@@ -47,7 +137,7 @@ class TraceScreen extends StatelessWidget {
               ),
             ),
           ),
-          TraceControls(),
+          const TraceControls(),
         ],
       ),
     );

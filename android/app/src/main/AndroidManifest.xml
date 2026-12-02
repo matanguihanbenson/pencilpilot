@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The trace stage shows the live preview behind the overlay, so the camera
+         is the one permission this feature uses. A device without a camera can
+         still install and run on the flat backdrop. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:label="PencilPilot"
         android:name="${applicationName}"

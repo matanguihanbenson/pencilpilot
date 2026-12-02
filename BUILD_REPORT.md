@@ -353,3 +353,59 @@ Not verified: no Play Console product, no server and no signing configuration ex
 offline behaviour or acknowledgement could be exercised. OD-10 still blocks the Phase 3 billing step.
 
 Analyze clean, 79 tests passing.
+
+## Camera preview in the trace stage
+
+Riv's direction, 2 Dec 2026: the real camera preview is the stage's backdrop instead of a pattern reserved for
+the device spike. Recorded as D-050 and D-051, with `PHASE_1_CAMERA_SPIKE.md` amended so the hardware rows stay
+owed rather than being treated as passed.
+
+**What was built**
+
+- `camera: 0.12.2` pinned in `pubspec.yaml`, lockfile committed. Only `lib/features/trace/camera/` imports it.
+- `camera_port.dart`: the `CameraPort` and `CameraPreviewHandle` interfaces, so no widget ever holds a plugin
+  object and a test can drive the screen with a fake.
+- `plugin_camera_port.dart`: the one plugin adapter. It picks the rear camera (falling back to the first sensor
+  when a device has only a front one), opens it at `ResolutionPreset.high` with audio disabled, and maps every
+  plugin error to a catalogue code: a denial code becomes `PP-CAM-002`, anything else `PP-CAM-001`. Where the
+  platform reports no plugin at all (a desktop build, a widget test, a browser without a camera API) it answers
+  with an empty camera list instead of throwing.
+- `trace_camera_session.dart`: the contract's adapter half. It owns the handle, reports `previewStarted`,
+  `cameraFailure` and `previewStopped` through `TraceSessionController`, and never touches session state
+  directly. A start failure of any kind is reported as a coded `AppFailure`, never as generic text.
+- `camera_permission_dialog.dart`: the one-sentence explanation shown before the system dialog, reusing the
+  catalogue's own `cameraPermissionDenied` sentence so the reason lives in one place.
+- `trace_backdrop.dart`: paints the live preview while `preview` is ready and the flat charcoal surface with a
+  coded notice everywhere else, read from session state rather than from a widget flag.
+- `TraceScreen` now owns the camera lifecycle: start after the first frame, release on dispose, release on
+  pause or hidden and restart on resume.
+- `TraceSessionState` gained `preview` and `cameraFailure`, with adapter-only transitions, and the controller
+  gained the three report commands (logged through `AppLog`). `TRACE_SESSION_CONTRACT.md` is updated to match.
+- `AndroidManifest.xml` declares the camera permission and marks the camera feature as not required, so a device
+  without one can still install. `Info.plist` carries the iOS usage description with the same sentence.
+
+**What was tested**
+
+- 12 new tests, 91 in total, `flutter analyze` clean.
+- Fake-port tests prove each outcome reaches the controller with its own code, that a second `start` never opens
+  a second sensor, that an unexpected exception is still reported as `PP-CAM-001`, and that stopping releases
+  the handle and lets a later start run again.
+- Widget tests prove the flat backdrop on a target with no camera, that the explanation comes before the ask and
+  declining never calls the port, that a denied permission falls back to the flat backdrop with `PP-CAM-002`, and
+  that with a live preview the overlay still takes gestures, lock still removes them, and grid and opacity still
+  work.
+- `flutter build web --release` succeeds, so the web target still compiles with the camera dependency: it is the
+  fallback path there.
+
+**Not verified**
+
+No device, emulator or browser was available, so nothing about the real preview was exercised: no frame was
+ever painted from a sensor, and permission, torch, zoom, focus, orientation, sustained use and resume timing are
+unmeasured. Every row C1 to C14 in `PHASE_1_CAMERA_SPIKE.md` stays open, and D-030's numbers stay provisional.
+The fallback is what the widget tests prove; the live path is proven only against the fake port.
+
+**Duplications found and removed**: the trace screen test's `pumpTraceScreen` helper was copied into the new
+camera tests, so it moved to `test/support/trace_screen_harness.dart` and both files import it.
+
+**Shared utilities created**: `test/support/fake_camera_port.dart`, and `cameraPortProvider` as the single
+override point for every test.

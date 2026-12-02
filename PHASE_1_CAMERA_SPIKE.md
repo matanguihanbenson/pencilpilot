@@ -1,8 +1,10 @@
 # Phase 1 camera spike plan
 
-Status: written, not run. No camera or image package is added to `pubspec.yaml` until this plan has been
-executed on a device (D-034, extending D-021). Owner: riv runs the device passes; every result is recorded
-back into this file before any package is adopted.
+Status: written, not run. The `camera` package is pinned at 0.12.2 and the preview is wired into the trace
+stage at riv's direction (D-050), which replaces the hold in D-034/D-021 for the preview only. The rows below
+are still owed on a device before any finding here counts: the plan, not the package choice, is what decides
+the provisional numbers, torch, zoom, focus and lifecycle behaviour. Owner: riv runs the device passes; every
+result is recorded back into this file.
 
 ## Why this spike exists
 

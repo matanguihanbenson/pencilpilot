@@ -6,8 +6,9 @@ it must never own, and the invariants that are tested. A screen that keeps its o
 a bug against this contract, not a style choice.
 
 Current implementation: `lib/features/trace/state/trace_session_state.dart` (immutable state and all
-arithmetic) and `trace_session_controller.dart` (the Riverpod notifier). Sections marked **planned** describe
-state that arrives with the camera half of Phase 1 and is not in the code yet.
+arithmetic) and `trace_session_controller.dart` (the Riverpod notifier). Preview status and camera failure are
+implemented (`lib/features/trace/camera/`). Sections marked **planned** describe the torch, zoom and focus
+intents, which arrive with the device spike and are not in the code yet.
 
 ## Boundary
 
@@ -16,28 +17,35 @@ trace screen  ->  reads state, forwards gestures and control taps
                     |
                     v
         TraceSessionController  (owns session state, no hardware)
+                    ^
+                    |  reports preview started, stopped or failed
+        TraceCameraSession  (adapter: owns the preview handle, applies intents)
                     |
                     v
-             CameraPort adapter  (owns the plugin, applies intents)
+        CameraPort  (the only code that touches the camera plugin)
 ```
 
 - The controller never holds a plugin object, a `CameraController`, a texture id or a file path.
-- The adapter is the only code that talks to the camera plugin. It reads intents from the controller and
-  reports outcomes back through controller commands, never by mutating state directly.
+- The adapter is the only code that talks to the camera plugin. In code that is `TraceCameraSession` over a
+  `CameraPort`; it reads intents from the controller and reports outcomes back through controller commands,
+  never by mutating state directly.
+- The screen owns no camera state of its own: it asks the port whether a camera exists, shows the permission
+  explanation, and paints whatever the session state says to paint.
 - `CameraPort` lives in `lib/features/trace/camera/` while only the trace feature uses a camera. If a second
   feature needs one, it moves to `lib/core/` in the change that adds the second user (rules.md section 2).
 
-The presentation layer is four widgets in `lib/features/trace/widgets/`: `TraceStage` (backdrop plus a
-clipped, interactive overlay), `TraceOverlay` (the transform, opacity, flip and grid), `TraceGestureLayer`
+The presentation layer is five widgets in `lib/features/trace/widgets/`: `TraceStage` (backdrop plus a
+clipped, interactive overlay), `TraceBackdrop` (the live preview once `preview` is ready, otherwise the flat
+surface with a coded notice), `TraceOverlay` (the transform, opacity, flip and grid), `TraceGestureLayer`
 (pointer input to controller commands) and `TraceControls` (lock, grid and opacity, forwarded to the same
 controller). The controls keep no state of their own, so their tests hold whether the stage is a stand-in or
-a live preview. The stage takes its backdrop as a parameter
-rather than a camera, so the same widgets run over a flat stand-in today and over the preview once the
-device half lands.
+a live preview. The stage takes its backdrop as a parameter rather than a camera, so the same widgets run
+over the preview and over the fallback without a rewrite.
 
 ## State the controller must own
 
-Overlay state is implemented now. Camera intent state is planned and lands with the adapter.
+Overlay state, preview status and camera failure are implemented. Torch, zoom and focus are planned and land
+with the device spike, and so does the adapter that applies them.
 
 | Field | Type | Default | Invariant | Under lock |
 |---|---|---|---|---|
@@ -51,8 +59,8 @@ Overlay state is implemented now. Camera intent state is planned and lands with 
 | `torchOn` | `bool` | `false` | **Planned.** Requested torch state, not the hardware's actual state | Allowed |
 | `zoom` | `double` | `1.0` | **Planned.** Requested camera zoom factor; the adapter clamps to the device range and reports the applied value back | Allowed |
 | `focusPoint` | `Offset?` | `null` | **Planned.** Normalized 0 to 1 in preview space, or null when focus rests on the default point | Allowed |
-| `preview` | enum | `starting` | **Planned.** `starting`, `ready`, `unavailable`; drives what the screen renders instead of conditional widgets | Read only |
-| `cameraFailure` | `AppFailure?` | `null` | **Planned.** Coded error from the adapter, cleared when a preview becomes ready | Read only |
+| `preview` | enum | `starting` | `starting`, `ready`, `unavailable`; drives what the stage paints instead of conditional widgets | Read only |
+| `cameraFailure` | `AppFailure?` | `null` | Coded error from the adapter, cleared when a preview becomes ready or the sensor is released | Read only |
 
 `torchOn`, `zoom` and `focusPoint` are intents. The controller records what the user asked for; the device
 decides what it can do, and the adapter reports back. This is what keeps the controller testable with a fake
@@ -81,16 +89,17 @@ Implemented in `TraceSessionController` today:
 | `toggleGrid()` | Shows or hides the thirds grid | Always allowed |
 | `toggleLock()` | Flips `locked` | Always allowed |
 | `reset()` | Clears offset, scale, rotation, flip and opacity, keeps `showGrid` | Locked |
+| `reportPreviewStarted()` | Sets `preview` to ready and clears `cameraFailure` | Adapter only |
+| `reportCameraFailure(AppFailure)` | Sets `preview` to unavailable with a coded error, logged through `AppLog` | Adapter only |
+| `reportPreviewStopped()` | Sets `preview` back to starting and clears `cameraFailure`, for a released sensor | Adapter only |
 
-Planned, added with the adapter:
+Planned, added with the device spike:
 
 | Command | Effect | Guarded |
 |---|---|---|
 | `setTorch(bool)` | Records the request, adapter applies it | Always allowed |
 | `setZoom(double)` | Records the requested factor, adapter applies and reports the clamped value | Always allowed |
 | `focusAt(Offset)` | Records a normalized focus point, adapter applies it | Always allowed |
-| `reportPreviewStarted()` | Sets `preview` to ready and clears `cameraFailure` | Adapter only |
-| `reportCameraFailure(AppFailure)` | Sets `preview` to unavailable with a coded error, logged through `AppLog` | Adapter only |
 
 Every mutation replaces the state with a new instance, so a rebuild happens only when something changed.
 
@@ -132,8 +141,12 @@ Every mutation replaces the state with a new instance, so a rebuild happens only
 Invariants 1 to 6 are covered by `test/features/trace/` today: the state and controller tests cover 1 to 5,
 and invariant 6 by driving a real drag and then resetting through the controller, which puts the rendered
 template back at its starting rect. A widget or gesture layer holding its own copy of the transform would
-have left it where the gesture put it. Invariant 7 needs the adapter and a fake port. Invariant 8 needs the
-trace screen with its real camera lifecycle.
+have left it where the gesture put it. Invariant 7 is covered by the fake port in
+`test/support/fake_camera_port.dart`: `trace_camera_session_test.dart` proves each outcome reaches the
+controller as its own code, and `trace_screen_test.dart` proves the code is what the stage shows when the
+preview cannot start. Invariant 8 is still open: the session lives in a provider that outlives the widget
+tree, but no test rebuilds the screen and asserts the overlay did not move, and background and resume need
+a device.
 
 Restoring a saved session will need one deliberate, named entry point that builds a state from stored values,
 since the value constructor is private. It is not added now (D-031); when storage lands it is added here
@@ -143,9 +156,13 @@ in a bypass.
 ## Test obligations still open
 
 - A fake `CameraPort` that records applied intents, proving the adapter applies torch, zoom and focus in the
-  order the controller requested them and mirrors back clamped values.
-- Adapter failure mapping: plugin error to `AppFailure` with a code, a cause and a fix.
-- Lifecycle: camera releases on background and the session state is unchanged on resume.
+  order the controller requested them and mirrors back clamped values. The fake exists for the preview; the
+  intents arrive with the device spike.
+- Lifecycle on hardware: the sensor is released on background and on dispose (both covered against the fake
+  port), and the preview comes back within 2 s on resume with the overlay state unchanged (C7, unmeasured).
+
+Done: adapter failure mapping, including a plugin error that is not a `CameraException`; the preview that
+starts, stops and starts again; and a preview that cannot start at all falling back to the flat backdrop.
 
 Done: every visual value is driven from the controller by the overlay tests (rects for pan, scale and
 rotation, the flip through an off-centre mark, opacity, a grid that stays fixed while the overlay moves, and

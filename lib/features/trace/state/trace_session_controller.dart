@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/app_failure.dart';
+import '../../../core/logging/app_log.dart';
 import 'trace_session_state.dart';
 
 /// The single owner of overlay state (spec Section 5, DECISIONS.md D-008).
@@ -43,4 +45,19 @@ class TraceSessionController extends Notifier<TraceSessionState> {
   void toggleLock() => state = state.toggleLock();
 
   void reset() => state = state.reset();
+
+  /// Adapter only (see `TRACE_SESSION_CONTRACT.md`): the preview is running, so
+  /// the stage paints it and any earlier failure is forgotten.
+  void reportPreviewStarted() => state = state.previewStarted();
+
+  /// Adapter only: a coded camera failure, logged here because the state stays
+  /// immutable and pure, and the screen still gets the failure through state.
+  void reportCameraFailure(AppFailure failure) {
+    AppLog.error(failure.code, cause: failure.cause, detail: failure.detail);
+    state = state.previewFailed(failure);
+  }
+
+  /// Adapter only: the sensor was released, so the stage drops back to the flat
+  /// backdrop until a preview starts again.
+  void reportPreviewStopped() => state = state.previewStopped();
 }

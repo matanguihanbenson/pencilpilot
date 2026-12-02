@@ -133,6 +133,13 @@ by D-0xx).
 |---|---|---|
 | D-049 | A legitimate subscriber never loses Pro. The entitlement lives with the Google Play account and on our server, keyed to the account, never only on the device. The app re-checks the purchase with Play and the server on every start and every sign-in and restores Pro automatically; no restore step is required to get it back, and Settings also carries a Restore purchases button. Logging out and in, closing the app, reinstalling or moving to a new phone on the same Google account brings Pro back. Every purchase is acknowledged so Play does not refund it. Offline keeps the last server-verified state and re-checks when the connection returns, and that cached state is a copy of a server answer rather than a flag the app sets. An account with no purchase gets the plain `PP-BILL-003` message and a restore offer. | A standing rule from riv, and the second half of D-048: the first half says the app may not grant Pro, this half says it may not lose it. The two together rule out both shortcuts: a local unlock and a local expiry. Nothing was built, because billing is Phase 3 (D-021) and there is still no purchase client; the audit from D-048 stands, and the rule is written first so acknowledgement, cached entitlement and the no-purchase message cannot be skipped when the step runs. Locked. |
 
+### Session 15 - Camera preview in the trace stage (2 Dec 2026)
+
+| ID | Decision | Reason and status |
+|---|---|---|
+| D-050 | The camera package is `camera` 0.12.2, pinned, and only `lib/features/trace/camera/` may import it. The preview is the stage's backdrop once it starts; where it cannot start the stage keeps its flat surface and names the failure by code. | Riv's direction, 2 Dec 2026: wire the real preview in now rather than wait for the device spike, which moves the preview ahead of D-034/D-021 while leaving every hardware row in `PHASE_1_CAMERA_SPIKE.md` owed. Chosen because it is the official plugin with Android (CameraX), iOS and web implementations, so the fallback covers a desktop build and an emulator without the feature carrying per-platform branches. Rejected alternative: a hand-written platform channel, which is more code than the screen needs and would still be one implementation to test twice, and the single-platform `camera_android_camerax` or `camera_avfoundation`, which cannot serve both shipping targets. Locked; the spike still confirms it on hardware. |
+| D-051 | The permission explanation is shown in the app before the system dialog, and its sentence is the catalogue's existing `cameraPermissionDenied` line. The two actions read Continue and Not now. | rules.md section 8 asks for a one-sentence explanation before the ask, and the catalogue already carries the reason PencilPilot needs the camera, so a second copy of that sentence would be a duplicate. Only the two action labels are new screen copy, and OD-9 still owns the final permission and denial wording for riv to approve. Locked for the flow; the labels are open to riv's review. |
+
 ## Phase 0 build notes
 
 - Structure is the Section 11 tree. Feature folders exist with `.gitkeep` because their screens belong to
@@ -152,6 +159,10 @@ by D-0xx).
   and need riv before the spike can produce a decision.
 - Real folding hardware is not available, so the fold case is proven as a layout fact (the bar and the paper
   are measured from live constraints, so a size change re-lays them out) and not on a hinge device.
+- The camera preview is wired and proven only over a fake port: no device, emulator or browser was available, so
+  preview start time, torch, zoom, focus, orientation, sustained use and lifecycle on real hardware are still
+  unmeasured. `PHASE_1_CAMERA_SPIKE.md` rows C1 to C14 stay open, and D-030's numbers stay provisional until they
+  are measured.
 - OD-10 (Pro verification backend) is new and blocks the Phase 3 billing step: it needs a chosen host for the
   verification endpoint, a Google Cloud service account with Play Developer API access, a Play Console
   subscription product, and a Play Integrity project, none of which exist yet. Until they do, the app has no

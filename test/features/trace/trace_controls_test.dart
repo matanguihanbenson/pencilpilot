@@ -1,59 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pencilpilot/app/theme/app_colors.dart';
-import 'package:pencilpilot/app/theme/app_theme.dart';
 import 'package:pencilpilot/features/trace/state/trace_session_controller.dart';
 import 'package:pencilpilot/features/trace/state/trace_session_state.dart';
-import 'package:pencilpilot/features/trace/trace_screen.dart';
 import 'package:pencilpilot/features/trace/widgets/trace_controls.dart';
 import 'package:pencilpilot/features/trace/widgets/trace_gesture_layer.dart';
 import 'package:pencilpilot/features/trace/widgets/trace_grid.dart';
 import 'package:pencilpilot/features/trace/widgets/trace_overlay.dart';
 import 'package:pencilpilot/features/trace/widgets/trace_stage.dart';
 
-import '../../support/ref_probe.dart';
-
-/// Boots the real screen so every assertion is about a tap on the real control
-/// reaching the one owner of the session, not about a widget's own copy of it.
-///
-/// The surface is a parameter because the bar is supposed to arrange itself for
-/// the space it is given: a test that always ran at one size would prove the
-/// layout at that size and nothing about a phone, a tablet or a large text
-/// setting. Drawn at a device pixel ratio of one, so a surface size in the test
-/// is the same number in logical pixels.
-Future<WidgetRef> pumpTraceScreen(
-  WidgetTester tester, {
-  Size surface = const Size(800, 600),
-  double textScale = 1,
-}) async {
-  tester.view.physicalSize = surface;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-
-  WidgetRef? captured;
-
-  await tester.pumpWidget(
-    ProviderScope(
-      child: MaterialApp(
-        theme: AppTheme.charcoal(),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
-        ),
-        home: Stack(
-          children: [
-            const TraceScreen(),
-            RefProbe(onRef: (ref) => captured = ref),
-          ],
-        ),
-      ),
-    ),
-  );
-
-  return captured!;
-}
+import '../../support/trace_screen_harness.dart';
 
 void main() {
   testWidgets('the lock control locks the outline and takes the gestures away', (tester) async {
