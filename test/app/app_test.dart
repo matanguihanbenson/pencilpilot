@@ -4,13 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pencilpilot/app/app.dart';
 import 'package:pencilpilot/features/home/home_screen.dart';
 import 'package:pencilpilot/features/library/library_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('the app boots into the four-destination shell', (tester) async {
+  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
+  testWidgets('the app boots into the five-destination shell', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: PencilPilotApp()));
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    for (final label in <String>['Home', 'Library', 'Create', 'Gallery']) {
+    for (final label in <String>['Home', 'Library', 'Create', 'Gallery', 'Profile']) {
       expect(find.text(label), findsWidgets, reason: label);
     }
     expect(find.byKey(homeStartTracingKey), findsOneWidget);

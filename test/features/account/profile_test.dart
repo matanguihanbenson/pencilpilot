@@ -15,6 +15,7 @@ import '../../support/screen_harness.dart';
 void main() {
   testWidgets('a guest sees a login placeholder, not an account', (tester) async {
     await pumpScreen(tester, const ProfileScreen());
+    await tester.pumpAndSettle();
 
     expect(find.text('You are tracing as a guest'), findsOneWidget);
     expect(find.byKey(profileSignInKey), findsOneWidget);
@@ -24,6 +25,7 @@ void main() {
 
   testWidgets('signing in with an email fills the profile with the account', (tester) async {
     await pumpScreen(tester, const ProfileScreen());
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(profileSignInKey));
     await tester.pumpAndSettle();
@@ -47,6 +49,7 @@ void main() {
 
   testWidgets('an address that cannot be one is explained in the sheet', (tester) async {
     await pumpScreen(tester, const ProfileScreen());
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(profileSignInKey));
     await tester.pumpAndSettle();
@@ -60,6 +63,7 @@ void main() {
 
   testWidgets('signing out returns the placeholder and keeps the drawings', (tester) async {
     final ref = await pumpScreen(tester, const ProfileScreen());
+    await tester.pumpAndSettle();
     ref.read(drawingsProvider.notifier).save(title: 'House plant');
     await tester.pumpAndSettle();
 
@@ -79,6 +83,7 @@ void main() {
 
   testWidgets('cloud backup asks a guest to sign in before it continues', (tester) async {
     final ref = await pumpScreen(tester, const ProfileScreen());
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(profileBackupKey));
     await tester.pumpAndSettle();
@@ -121,6 +126,7 @@ void main() {
       const ProfileScreen(),
       overrides: [signedInOverride()],
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Riv Draws'), findsOneWidget);
     expect(find.text('riv.draws@example.com'), findsOneWidget);

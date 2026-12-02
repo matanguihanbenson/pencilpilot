@@ -32,4 +32,35 @@ class Account {
         AccountMethod.google => 'Google account',
         AccountMethod.email => 'Email account',
       };
+
+  /// What the session store keeps. Written here so the model and its stored form
+  /// cannot drift.
+  Map<String, Object?> toJson() => <String, Object?>{
+        'id': id,
+        'email': email,
+        'displayName': displayName,
+        'method': method.name,
+      };
+
+  /// Null for anything that is not a complete account, which is how a damaged
+  /// record becomes a guest instead of a profile with blank fields.
+  static Account? tryFromJson(Object? raw) {
+    if (raw is! Map) return null;
+
+    final id = raw['id'];
+    final email = raw['email'];
+    final displayName = raw['displayName'];
+    final method = raw['method'];
+    if (id is! String || email is! String || displayName is! String) return null;
+
+    final parsed = AccountMethod.values.where((value) => value.name == method);
+    if (parsed.isEmpty) return null;
+
+    return Account(
+      id: id,
+      email: email,
+      displayName: displayName,
+      method: parsed.first,
+    );
+  }
 }

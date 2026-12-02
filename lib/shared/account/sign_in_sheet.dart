@@ -49,8 +49,9 @@ class _SignInSheetState extends ConsumerState<SignInSheet> {
     super.dispose();
   }
 
-  void _continueWithEmail() {
-    final account = ref.read(accountProvider.notifier).signInWithEmail(_email.text);
+  Future<void> _continueWithEmail() async {
+    final account = await ref.read(accountProvider.notifier).signInWithEmail(_email.text);
+    if (!mounted) return;
 
     if (account == null) {
       setState(() => _problem = 'Enter an email address like name@example.com.');

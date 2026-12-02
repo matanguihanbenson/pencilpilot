@@ -28,14 +28,25 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final account = ref.watch(accountProvider).account;
+    final state = ref.watch(accountProvider);
+    final account = state.account;
     final drawings = ref.watch(drawingsProvider).where((drawing) => !drawing.isDeleted).length;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profile', maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
-      body: ListView(
+      // Reading the stored session takes the first frame of a launch. Waiting
+      // for it keeps a signed-in user from seeing the guest placeholder, then
+      // their account a moment later (D-076).
+      body: state.restoring
+          ? Center(
+              child: Text(
+                'Loading your profile',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            )
+          : ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           if (account == null)
@@ -94,8 +105,9 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             OutlinedButton.icon(
               key: profileSignOutKey,
-              onPressed: () {
-                ref.read(accountProvider.notifier).signOut();
+              onPressed: () async {
+                await ref.read(accountProvider.notifier).signOut();
+                if (!context.mounted) return;
                 ref.read(toastQueueProvider.notifier).success(
                       'Signed out. Your drawings stay on this device.',
                     );

@@ -1,15 +1,21 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../account/account_store.dart';
 import '../models/account.dart';
 
-/// The whole account surface the app can be in: a guest, or a signed-in
-/// account. Guests are the default and never have to sign in to draw (D-073).
+/// The whole account surface the app can be in: a guest, a signed-in account,
+/// or the moment before the stored session has been read (D-073, D-076).
 @immutable
 class AccountState {
-  const AccountState({this.account});
+  const AccountState({this.account, this.restoring = false});
 
   final Account? account;
+
+  /// True only while the stored session is being read, which is the first frame
+  /// of a launch. Screens wait for it instead of flashing the guest placeholder
+  /// at a user who is signed in.
+  final bool restoring;
 
   bool get isSignedIn => account != null;
 }
@@ -17,23 +23,41 @@ class AccountState {
 final accountProvider =
     NotifierProvider<AccountController, AccountState>(AccountController.new);
 
-/// The one writer for the signed-in account.
+/// The one writer for the signed-in account, and the one reader of the stored
+/// session.
 ///
-/// The session is held in memory, as drawings and preferences are, because the
-/// store and the account service are still open decisions (D-031, OD-13). When
-/// the service lands, this controller becomes the repository's front end and
-/// the screens do not change. Signing out never touches drawings: they are the
-/// user's and stay on the device either way.
+/// The session is the account's name and address, kept locally so a relaunch
+/// lands on the profile the user signed in with (D-076). Drawings never move
+/// with it: signing out leaves every drawing on the device.
 class AccountController extends Notifier<AccountState> {
   /// Deliberately plain: an address has one `@`, a dot after it and no spaces.
   /// The account service is the real check once it exists, and this only stops
   /// an obviously wrong address from becoming a profile.
   static final _emailShape = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
+  late Future<void> _restoring;
+
+  /// Set once the user signs in or out, so a read that finishes later cannot
+  /// put the old session back.
+  bool _userChanged = false;
+
+  /// A gate can wait for the stored session before it decides anything, so a tap
+  /// on the first frame cannot open the sign-in sheet for a signed-in user.
+  Future<void> get restored => _restoring;
+
   @override
-  AccountState build() => const AccountState();
+  AccountState build() {
+    _restoring = _restore();
+    return const AccountState(restoring: true);
+  }
 
   static bool isValidEmail(String value) => _emailShape.hasMatch(value.trim());
+
+  Future<void> _restore() async {
+    final account = await ref.read(accountStoreProvider).read();
+    if (_userChanged) return;
+    state = AccountState(account: account);
+  }
 
   /// Signs in, or creates the account for this address: one action, because
   /// asking a guest to know whether they already have an account is a question
@@ -41,21 +65,30 @@ class AccountController extends Notifier<AccountState> {
   ///
   /// Returns null for an address that cannot be one, so the sheet can explain
   /// the field instead of creating a profile nobody can be reached at.
-  Account? signInWithEmail(String email) {
+  Future<Account?> signInWithEmail(String email) async {
     final address = email.trim().toLowerCase();
     if (!isValidEmail(address)) return null;
 
+    _userChanged = true;
     final account = Account(
       id: 'account-$address',
       email: address,
       displayName: _displayName(address),
       method: AccountMethod.email,
     );
+
+    // Kept before the screen shows it, so a profile that appears is one the next
+    // launch can find.
+    await ref.read(accountStoreProvider).write(account);
     state = AccountState(account: account);
     return account;
   }
 
-  void signOut() => state = const AccountState();
+  Future<void> signOut() async {
+    _userChanged = true;
+    await ref.read(accountStoreProvider).clear();
+    state = const AccountState();
+  }
 
   /// `riv.draws@example.com` becomes `Riv Draws`, which is a friendlier profile
   /// heading than the raw address and needs nothing typed twice.

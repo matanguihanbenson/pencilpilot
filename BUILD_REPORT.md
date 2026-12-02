@@ -848,3 +848,21 @@ signed-in states, the sheet, a refused address, drawings surviving sign-in and s
 gate in both states, and Profiles presence in the shell.
 
 184 tests passing, analyze clean.
+
+## The account session survives a relaunch
+
+Riv reported that a signed-in account vanished on every restart, which made the profile screen a decoration. The session is
+now kept locally in `shared_preferences` (pinned 2.5.6) as one small JSON record of name, address and method: written before
+the profile appears, read on the first frame of the next launch, and removed on sign out. Drawings, photos and preferences
+are untouched, and no permission or network call is involved.
+
+The profile shows one static loading line while the record is read instead of flashing the guest placeholder at a
+signed-in user, and the shared account gate waits for that read so a tap on the launch frame cannot reopen the sign-in
+sheet. A record that cannot be parsed is treated as a guest and dropped rather than crashing a launch. A platform without
+the preferences plugin simply has no stored session and still draws.
+
+The new persistence test signs in on one app container, disposes it, builds the next launch over the same store and proves
+the profile is still there; two more prove sign out leaves a guest and that the preferences store round-trips and clears.
+The account-state tests now assert what is stored on sign in and cleared on sign out.
+
+189 tests passing, analyze clean.

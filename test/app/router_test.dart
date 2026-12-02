@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pencilpilot/app/app.dart';
 import 'package:pencilpilot/app/router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Future<NavigatorState> _pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(const ProviderScope(child: PencilPilotApp()));
@@ -10,6 +11,8 @@ Future<NavigatorState> _pumpApp(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
   group('route table', () {
     test('covers the Section 3 inventory', () {
       expect(
