@@ -606,3 +606,30 @@ larger app against it rather than restating the rule.
 | Secrets | none in code, assets, platform files or CI |
 
 Analyze clean, 140 tests passing.
+
+## The Pro rule, written to cover every way Pro can go missing
+
+Riv's request on 2 Dec 2026 (D-058). Most of it already held from D-054/D-055: never lost by a legitimate
+subscriber, entitlement with the Play account and on our server, a re-check at app start and at every Play
+account change that restores Pro automatically, a Restore purchases button in settings, every purchase
+acknowledged, no silent downgrade offline, a plain message plus restore when the account holds no purchase, and
+one entry point behind all of them.
+
+Three edge cases were not stated, and section 13 now says them:
+
+- **Acknowledgement order.** The acknowledgement waits for the server answer and lands before Pro is granted, so a
+  crash or a kill between purchase and grant leaves a purchase Play can refund, never a subscriber with a silent hole.
+- **Reinstall.** A reinstall begins with no local state at all, so its first launch re-checks before any screen
+  renders Pro or Free. Nothing on the device is trusted to remember.
+- **No decay.** Time since the last check, a new phone or a cleared cache cannot end Pro. Only an answer from the
+  server can, and that answer is Play reporting a refund or a revoked purchase.
+- **Lapsed is not missing.** The no-purchase answer names a refunded or revoked purchase as such, so a lapsed
+  subscription is never described as a purchase that vanished.
+
+Raised rather than invented: whether Play's subscription grace period and account hold keep Pro is OD-12, a
+billing decision with money attached.
+
+**Not built, on purpose:** no entitlement code exists and no store call, price or unlock was added, so this is a
+rule and decision change only. The paywall stays read only until the server check exists (OD-10).
+
+Analyze clean, 140 tests passing.

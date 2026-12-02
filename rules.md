@@ -217,8 +217,19 @@ added here in the change that settles them.
 - Logging out and back in, closing the app, reinstalling,
   or moving to a new phone on the same Google account must
   bring Pro back. A device change is not a cancellation.
+  A reinstall begins with no local state at all, so its
+  first launch re-checks before any screen renders Pro or
+  Free; nothing on the device is trusted to remember.
+- An entitlement does not decay. Time since the last
+  check, a new phone or a cleared cache cannot end Pro:
+  only an answer from the server can, and that answer is
+  Play reporting a refund or a revoked purchase.
 - Every purchase is acknowledged, so Play does not refund
-  a purchase the app never confirmed.
+  a purchase the app never confirmed. The acknowledgement
+  waits for the server answer and lands before Pro is
+  granted, so a crash or a kill in between leaves a
+  purchase Play can still refund, never a subscriber
+  with a silent hole.
 - Never silently downgrade a paying user because the phone
   is offline. Keep the last server-verified state and
   re-check when the connection returns. A cached
@@ -228,7 +239,10 @@ added here in the change that settles them.
 - If the signed-in Google account holds no purchase, say
   so plainly and offer restore, through the shared error
   catalogue (section 7). Never fail silently and never
-  show a generic message.
+  show a generic message. The same answer names a
+  purchase Play reports as refunded or revoked as such,
+  so a lapsed subscription is never described as a
+  missing one.
 - The check fails closed. No answer from the server is no
   Pro; the only exception is the last server-verified
   state, which is a copy of an answer and never a default
