@@ -713,3 +713,23 @@ and the stage, transform and layout tests now load `stageGuide` because a sessio
 to measure.
 
 147 tests passing, analyze clean.
+
+## A thickness control in the outline studio
+
+Riv's direction on 2 Dec 2026 (D-064): the studio had Detail but no say over line weight, so the user could not
+choose the sketch before tracing. It now has a Thickness slider, 1.0 to 4.0 in working pixels across six steps,
+defaulting to 1.0, which is the hairline the converter always produced.
+
+How it works: the converter builds the edge alpha mask first, then thickens it by growing the mask with a
+separable max filter, so the cost is linear in the radius rather than quadratic and no edge is re-detected with
+different numbers. The radius is scaled to the capped working size, with a minimum of one pixel once the line is
+above hairline (so a small photo still thickens) and a cap of four (so the boldest setting stays a line). With
+an outline already made, the conversion re-runs 180 ms after the slider settles, which keeps the preview live
+without queueing one conversion per pixel of travel, and the stage traces exactly the bytes the preview shows.
+
+Tests: bolder inks more of the page than a hairline; every pixel the hairline inked is still inked at the
+boldest setting, so thickening cannot drop a line; even the boldest leaves under 60% of the page covered, so the
+guide stays drawable; the slider clamps to its range; and moving it re-converts with the new thickness and the
+preview shows the new page.
+
+152 tests passing, analyze clean.

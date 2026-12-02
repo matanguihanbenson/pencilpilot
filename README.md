@@ -11,8 +11,9 @@ photo leaves the phone.
 
 - **Home.** The start action, the two ways to make a guide, the plan screen, and
   the drawings saved most recently.
-- **Outline studio.** Choose a photo, set how much detail to keep, convert it to
-  ink lines on the device, then trace over it.
+- **Outline studio.** Choose a photo, set how much detail to keep and how thick
+  the ink is, convert it to lines on the device, then trace over it. The preview
+  follows both sliders.
 - **Lessons.** Three step-by-step packs, each ending in a trace session with its
   own guide loaded.
 - **Library.** Every saved drawing, searchable, reopenable, and deletable with

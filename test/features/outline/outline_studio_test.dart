@@ -101,6 +101,41 @@ void main() {
     expect(tester.widget<FilledButton>(find.byKey(outlineUseGuideKey)).onPressed, isNotNull);
   });
 
+  testWidgets('moving thickness re-converts so the preview follows the slider', (tester) async {
+    final converter = _FakeConverter();
+    final ref = await _pumpStudio(tester, converter: converter);
+
+    await tester.tap(find.byKey(outlinePickKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(outlineConvertKey));
+    await tester.pumpAndSettle();
+
+    final before = tester.widget<GuideArt>(find.byKey(outlineImageKey)).guide.imageBytes;
+    expect(converter.thicknesses, [minOutlineThickness]);
+
+    await tester.drag(find.byKey(outlineThicknessKey), const Offset(500, 0));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
+
+    expect(ref.read(outlineControllerProvider).thickness, maxOutlineThickness);
+    expect(converter.thicknesses, [minOutlineThickness, maxOutlineThickness]);
+    final after = tester.widget<GuideArt>(find.byKey(outlineImageKey)).guide.imageBytes;
+    expect(after, isNot(equals(before)));
+  });
+
+  testWidgets('thickness stays inside its working range', (tester) async {
+    final ref = await _pumpStudio(tester);
+    final track = tester.getRect(find.byKey(outlineThicknessKey));
+
+    await tester.tapAt(Offset(track.left + 2, track.center.dy));
+    await tester.pumpAndSettle();
+    expect(ref.read(outlineControllerProvider).thickness, minOutlineThickness);
+
+    await tester.tapAt(Offset(track.right - 2, track.center.dy));
+    await tester.pumpAndSettle();
+    expect(ref.read(outlineControllerProvider).thickness, maxOutlineThickness);
+  });
+
   testWidgets('a conversion that fails shows the coded error', (tester) async {
     final ref = await _pumpStudio(
       tester,
@@ -162,10 +197,21 @@ class _FakeConverter implements OutlineConverter {
 
   final AppFailure? failure;
 
+  /// Every thickness the studio asked for, in order.
+  final thicknesses = <double>[];
+
   @override
-  Future<Uint8List> convert(Uint8List photo, {required double detail}) async {
+  Future<Uint8List> convert(
+    Uint8List photo, {
+    required double detail,
+    required double thickness,
+  }) async {
     final failure = this.failure;
     if (failure != null) throw failure;
-    return outline;
+    thicknesses.add(thickness);
+    // A different page per call, so a test can see the preview follow.
+    return thickness == minOutlineThickness
+        ? outline
+        : _png(width: 16 + thicknesses.length, height: 16);
   }
 }

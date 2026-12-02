@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +17,7 @@ class OutlineState {
     this.photo,
     this.outline,
     this.detail = 1,
+    this.thickness = minOutlineThickness,
     this.busy = false,
     this.failure,
   });
@@ -22,6 +25,9 @@ class OutlineState {
   final Uint8List? photo;
   final Uint8List? outline;
   final double detail;
+
+  /// How wide the ink is drawn, in working pixels (D-064).
+  final double thickness;
   final bool busy;
   final AppFailure? failure;
 
@@ -34,6 +40,7 @@ class OutlineState {
     Uint8List? outline,
     bool clearOutline = false,
     double? detail,
+    double? thickness,
     bool? busy,
     AppFailure? failure,
     bool clearFailure = false,
@@ -42,6 +49,7 @@ class OutlineState {
       photo: clearPhoto ? null : (photo ?? this.photo),
       outline: clearOutline ? null : (outline ?? this.outline),
       detail: detail ?? this.detail,
+      thickness: thickness ?? this.thickness,
       busy: busy ?? this.busy,
       failure: clearFailure ? null : (failure ?? this.failure),
     );
@@ -57,8 +65,17 @@ class OutlineController extends Notifier<OutlineState> {
   static const minDetail = 0.2;
   static const maxDetail = 2.0;
 
+  /// Long enough that dragging the slider does not queue a conversion per pixel
+  /// of travel, short enough that the preview follows the hand (D-064).
+  static const reconvertDelay = Duration(milliseconds: 180);
+
+  Timer? _reconvert;
+
   @override
-  OutlineState build() => const OutlineState();
+  OutlineState build() {
+    ref.onDispose(() => _reconvert?.cancel());
+    return const OutlineState();
+  }
 
   Future<void> pickPhoto() async {
     try {
@@ -76,13 +93,31 @@ class OutlineController extends Notifier<OutlineState> {
     state = state._copy(detail: value.clamp(minDetail, maxDetail).toDouble());
   }
 
+  /// Sets how thick the guide lines are drawn. With an outline already made the
+  /// preview follows the slider, so the sketch is chosen before tracing starts;
+  /// the conversion is the same one that made it, with a wider ink (D-064).
+  void setThickness(double value) {
+    final thickness = value.clamp(minOutlineThickness, maxOutlineThickness).toDouble();
+    if (thickness == state.thickness) return;
+
+    state = state._copy(thickness: thickness);
+    if (!state.hasOutline) return;
+
+    _reconvert?.cancel();
+    _reconvert = Timer(reconvertDelay, () => unawaited(convert()));
+  }
+
   Future<void> convert() async {
     final photo = state.photo;
     if (photo == null || state.busy) return;
 
     state = state._copy(busy: true, clearFailure: true);
     try {
-      final outline = await ref.read(outlineConverterProvider).convert(photo, detail: state.detail);
+      final outline = await ref.read(outlineConverterProvider).convert(
+            photo,
+            detail: state.detail,
+            thickness: state.thickness,
+          );
       state = state._copy(outline: outline, busy: false);
     } on AppFailure catch (failure) {
       _fail(failure);

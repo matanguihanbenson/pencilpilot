@@ -7,6 +7,7 @@ import '../../core/models/guide_source.dart';
 import '../../core/state/guide_provider.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/guide_art.dart';
+import 'outline_converter.dart';
 import 'outline_state.dart';
 
 const outlinePickKey = ValueKey('outline-pick-photo');
@@ -15,6 +16,7 @@ const outlineUseGuideKey = ValueKey('outline-use-guide');
 const outlineImageKey = ValueKey('outline-image');
 const outlineSurfaceKey = ValueKey('outline-surface');
 const outlineDetailKey = ValueKey('outline-detail');
+const outlineThicknessKey = ValueKey('outline-thickness');
 
 /// Photo to sketch, on the device: choose a photo, pick how much detail to keep,
 /// convert it to ink lines, then trace over it. The conversion never leaves the
@@ -108,6 +110,27 @@ class OutlineStudioScreen extends ConsumerWidget {
                     min: OutlineController.minDetail,
                     max: OutlineController.maxDetail,
                     onChanged: controller.setDetail,
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text('Thickness', style: theme.textTheme.bodyLarge),
+                      ),
+                      Text(
+                        state.thickness.toStringAsFixed(1),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.paperDim),
+                      ),
+                    ],
+                  ),
+                  // Thin to thick, and the preview follows the slider once an
+                  // outline exists, so the sketch is chosen before tracing.
+                  Slider(
+                    key: outlineThicknessKey,
+                    value: state.thickness,
+                    min: minOutlineThickness,
+                    max: maxOutlineThickness,
+                    divisions: 6,
+                    onChanged: controller.setThickness,
                   ),
                   if (failure != null) ...[
                     Text(
