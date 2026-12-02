@@ -10,23 +10,41 @@ import '../../core/models/guide_source.dart';
 class GuideArt extends StatelessWidget {
   const GuideArt({super.key, required this.guide});
 
+  /// The widest a guide is ever decoded at: the same cap the conversion bakes
+  /// into an outline, so a phone photo never sits in memory at camera size.
+  static const maxDecodeWidth = 1100;
+
   final GuideSource guide;
 
   @override
   Widget build(BuildContext context) {
     final bytes = guide.imageBytes;
-    if (bytes != null) {
-      return Image.memory(
-        bytes,
-        fit: BoxFit.contain,
-        gaplessPlayback: true,
-        filterQuality: FilterQuality.medium,
+    if (bytes == null) {
+      return CustomPaint(
+        painter: GuideMotifPainter(motif: guide.motif ?? GuideMotif.rings),
+        child: const SizedBox.expand(),
       );
     }
 
-    return CustomPaint(
-      painter: GuideMotifPainter(motif: guide.motif ?? GuideMotif.rings),
-      child: const SizedBox.expand(),
+    // A photo is decoded at the space it is drawn, not at camera size: a tile
+    // draws it small, a phone stage draws it nearly full width, and the cap of
+    // 1100 px stops a large photo from decoding huge anywhere.
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final int? cacheWidth = width.isFinite
+            ? (width * pixelRatio).round().clamp(1, maxDecodeWidth).toInt()
+            : null;
+
+        return Image.memory(
+          bytes,
+          cacheWidth: cacheWidth,
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+          filterQuality: FilterQuality.medium,
+        );
+      },
     );
   }
 }

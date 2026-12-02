@@ -6,6 +6,7 @@ import '../../app/theme/app_colors.dart';
 import '../../core/models/guide_source.dart';
 import '../../core/state/guide_provider.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/guide_art.dart';
 import 'outline_state.dart';
 
 const outlinePickKey = ValueKey('outline-pick-photo');
@@ -42,13 +43,16 @@ class OutlineStudioScreen extends ConsumerWidget {
                         color: AppColors.charcoalRaised,
                         child: Padding(
                           padding: const EdgeInsets.all(AppSpacing.lg),
+                          // The shared guide widget owns how a photo is
+                          // decoded and drawn, so the studio cannot drift
+                          // from the trace stage.
                           child: Center(
-                            child: Image.memory(
-                              state.outline ?? state.photo!,
+                            child: GuideArt(
                               key: outlineImageKey,
-                              fit: BoxFit.contain,
-                              gaplessPlayback: true,
-                              filterQuality: FilterQuality.medium,
+                              guide: GuideSource.photo(
+                                title: 'Photo guide',
+                                imageBytes: state.outline ?? state.photo!,
+                              ),
                             ),
                           ),
                         ),

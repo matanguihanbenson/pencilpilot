@@ -657,3 +657,20 @@ Code and features are unchanged by this step: entries in README, `lib/` and the 
 PencilPilot.
 
 Analyze clean, 140 tests passing.
+
+## A guide photo is decoded at its drawn size
+
+Found against the bar on 2 Dec 2026 (D-061): every photo guide was decoded with `Image.memory` at camera
+resolution whatever size it was drawn, so a library tile or the studio preview held a full-size photo's pixels
+in memory, and the studio had grown a second decode path with its own settings, the duplication the bar forbids.
+
+`GuideArt` now owns the only decode: it measures the space it is given, decodes at that width in device pixels,
+and never above 1100 px, the same cap the conversion already bakes into an outline, so the preview and the trace
+stage cannot drift from each other. The studio preview renders through `GuideArt` instead of its own
+`Image.memory`, and the built-in motifs still decode nothing.
+
+Three tests pin it: a 200-wide tile at 2x decodes at 400 px rather than the photo's 1600, an 800-wide stage at
+3x stops at the 1100 cap, and a motif produces no image at all. 143 tests passing, analyze clean.
+
+Nothing else changed: no permission, no dependency, no stored data, and the picked photo still never leaves the
+device.
