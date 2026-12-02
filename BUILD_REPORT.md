@@ -674,3 +674,24 @@ Three tests pin it: a 200-wide tile at 2x decodes at 400 px rather than the phot
 
 Nothing else changed: no permission, no dependency, no stored data, and the picked photo still never leaves the
 device.
+
+## Bug: the studio previewed the photo after converting, not the outline
+
+Riv's report from the phone on 2 Dec 2026 (D-062), build `c6ef3bb`: choosing a photo previewed correctly, but
+after converting, the studio showed nothing while the same outline traced fine. The conversion was correct, the
+preview was not.
+
+Cause: the conversion writes near-black ink (`#191612`) onto a transparent page, and the studio drew it on the
+same charcoal canvas as the raw photo (`#1C1916`), so the ink was there and invisible. The trace stage had always
+put a guide on paper (`#F7F2E7`), which is why the outline looked right there; the library tile, gallery viewer
+and lesson player do the same. The studio was the only surface showing a guide without paper under it.
+
+Fix: the studio draws its preview on paper once an outline exists, and keeps the dark canvas for a raw photo,
+which needs no sheet. Nothing else changed: the conversion, the bytes it produces and the guide it becomes are
+untouched.
+
+Tests, which could not have caught this by finding a widget alone: the fake converter now returns bytes that
+differ from the fake photo's, and the studio tests assert that the preview renders the converter's bytes rather
+than the photo's, on `AppColors.paper` after converting and on `AppColors.charcoalRaised` before.
+
+143 tests passing, analyze clean.

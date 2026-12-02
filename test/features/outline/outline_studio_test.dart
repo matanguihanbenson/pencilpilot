@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:pencilpilot/app/theme/app_colors.dart';
 import 'package:pencilpilot/core/errors/app_error_code.dart';
 import 'package:pencilpilot/core/errors/app_failure.dart';
 import 'package:pencilpilot/core/state/guide_provider.dart';
@@ -12,14 +13,26 @@ import 'package:pencilpilot/features/outline/outline_state.dart';
 import 'package:pencilpilot/features/outline/outline_studio_screen.dart';
 import 'package:pencilpilot/features/outline/photo_picker_port.dart';
 import 'package:pencilpilot/features/trace/widgets/trace_stage.dart';
+import 'package:pencilpilot/shared/widgets/guide_art.dart';
 
 import '../../support/screen_harness.dart';
 
-Uint8List _png() {
-  final image = img.Image(width: 12, height: 12);
+Uint8List _png({int width = 12, int height = 12}) {
+  final image = img.Image(width: width, height: height);
   img.fill(image, color: img.ColorRgb8(255, 255, 255));
-  img.fillRect(image, x1: 3, y1: 3, x2: 9, y2: 9, color: img.ColorRgb8(0, 0, 0));
+  img.fillRect(
+    image,
+    x1: width ~/ 4,
+    y1: height ~/ 4,
+    x2: width * 3 ~/ 4,
+    y2: height * 3 ~/ 4,
+    color: img.ColorRgb8(0, 0, 0),
+  );
   return Uint8List.fromList(img.encodePng(image));
+}
+
+Color? _surfaceColour(WidgetTester tester) {
+  return tester.widget<ColoredBox>(find.byKey(outlineSurfaceKey)).color;
 }
 
 Future<WidgetRef> _pumpStudio(
@@ -32,7 +45,7 @@ Future<WidgetRef> _pumpStudio(
     const OutlineStudioScreen(),
     overrides: [
       photoPickerProvider.overrideWithValue(picker ?? _FakePicker(_png())),
-      outlineConverterProvider.overrideWithValue(converter ?? const _FakeConverter()),
+      outlineConverterProvider.overrideWithValue(converter ?? _FakeConverter()),
     ],
   );
 }
@@ -56,6 +69,12 @@ void main() {
 
     expect(ref.read(outlineControllerProvider).hasPhoto, isTrue);
     expect(find.byKey(outlineImageKey), findsOneWidget);
+    // A raw photo is shown on the dark canvas, and is what is previewed.
+    expect(_surfaceColour(tester), AppColors.charcoalRaised);
+    expect(
+      tester.widget<GuideArt>(find.byKey(outlineImageKey)).guide.imageBytes,
+      _png(),
+    );
     // With a photo chosen the bar offers a replacement.
     expect(find.text('Choose photo'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byKey(outlineConvertKey)).onPressed, isNotNull);
@@ -71,6 +90,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(ref.read(outlineControllerProvider).hasOutline, isTrue);
+    // The preview shows the converted outline, not the photo, and puts it on
+    // paper: dark ink on the dark canvas was invisible.
+    expect(
+      tester.widget<GuideArt>(find.byKey(outlineImageKey)).guide.imageBytes,
+      _FakeConverter.outline,
+    );
+    expect(_surfaceColour(tester), AppColors.paper);
     expect(find.text('Convert again'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byKey(outlineUseGuideKey)).onPressed, isNotNull);
   });
@@ -78,7 +104,7 @@ void main() {
   testWidgets('a conversion that fails shows the coded error', (tester) async {
     final ref = await _pumpStudio(
       tester,
-      converter: const _FakeConverter(failure: AppFailure(AppErrorCode.conversionFailed)),
+      converter: _FakeConverter(failure: const AppFailure(AppErrorCode.conversionFailed)),
     );
 
     await tester.tap(find.byKey(outlinePickKey));
@@ -128,7 +154,11 @@ class _FakePicker implements PhotoPickerPort {
 }
 
 class _FakeConverter implements OutlineConverter {
-  const _FakeConverter({this.failure});
+  _FakeConverter({this.failure});
+
+  /// Deliberately not the photo's bytes, so a test can tell which one the
+  /// studio is previewing.
+  static final outline = _png(width: 16, height: 16);
 
   final AppFailure? failure;
 
@@ -136,6 +166,6 @@ class _FakeConverter implements OutlineConverter {
   Future<Uint8List> convert(Uint8List photo, {required double detail}) async {
     final failure = this.failure;
     if (failure != null) throw failure;
-    return _png();
+    return outline;
   }
 }

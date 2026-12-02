@@ -13,6 +13,7 @@ const outlinePickKey = ValueKey('outline-pick-photo');
 const outlineConvertKey = ValueKey('outline-convert');
 const outlineUseGuideKey = ValueKey('outline-use-guide');
 const outlineImageKey = ValueKey('outline-image');
+const outlineSurfaceKey = ValueKey('outline-surface');
 const outlineDetailKey = ValueKey('outline-detail');
 
 /// Photo to sketch, on the device: choose a photo, pick how much detail to keep,
@@ -40,7 +41,12 @@ class OutlineStudioScreen extends ConsumerWidget {
                     fit: StackFit.expand,
                     children: [
                       ColoredBox(
-                        color: AppColors.charcoalRaised,
+                        key: outlineSurfaceKey,
+                        // A converted outline is dark ink on a transparent
+                        // page, so it sits on the paper it will be traced
+                        // onto, as it does on the trace stage. A raw photo
+                        // needs no sheet of its own.
+                        color: state.hasOutline ? AppColors.paper : AppColors.charcoalRaised,
                         child: Padding(
                           padding: const EdgeInsets.all(AppSpacing.lg),
                           // The shared guide widget owns how a photo is
