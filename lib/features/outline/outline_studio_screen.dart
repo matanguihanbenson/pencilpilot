@@ -40,7 +40,7 @@ class OutlineStudioScreen extends ConsumerWidget {
       body: Column(
         children: [
           Expanded(
-            child: state.hasPhoto
+            child: state.hasContent
                 ? Stack(
                     fit: StackFit.expand,
                     children: [
@@ -166,7 +166,7 @@ class OutlineStudioScreen extends ConsumerWidget {
                     children: [
                       // The empty state already carries the pick action, so this
                       // one only appears once there is a photo to replace.
-                      if (state.hasPhoto)
+                      if (state.hasContent)
                         OutlinedButton.icon(
                           onPressed: state.busy ? null : controller.pickPhoto,
                           icon: const Icon(Icons.photo_library_outlined),

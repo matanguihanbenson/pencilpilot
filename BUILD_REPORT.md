@@ -895,3 +895,24 @@ deleted, so the restored count is the next free number) and the duplicate prefer
 branch; the corrupt-document test stays, because a damaged value can happen. The chained writer, the preload before the
 first frame and the per-record guard stay: each covers a case that can happen (two fast writes, an empty-state flash, one
 damaged record). 193 tests passing, analyze clean.
+
+## Tracing preferences and the current outline survive a relaunch
+
+The tracing settings and the outline were the last things to reset on restart. Both now persist in the same
+`shared_preferences` line as the account and drawings, and `main` reads them before the first frame so the studio opens where
+the user left off.
+
+- **Preferences:** default outline opacity and start with grid, restored with the opacity clamped to the slider's working
+  range and written whenever either changes.
+- **Outline:** the converted outline plus its detail and thickness, never the raw photo (a photo can be large and is only an
+  input). Clearing the studio keeps the two settings and drops the outline, and a restored outline gives the studio content
+  to show while Convert stays disabled until a new photo is chosen.
+- **Writes:** a shared `DebouncedWriter` coalesces slider changes into one write and chains writes so they land in order. It
+  is used by both new stores, so the behaviour exists once.
+
+Tests: settings survive a relaunch and a stored opacity outside the range is clamped; the outline survives a relaunch with
+its detail and thickness and no photo; clearing removes the outline but keeps the settings; the studio renders a restored
+outline with Convert disabled; an out-of-range draft is clamped; a damaged document loads empty. The real preferences and
+outline stores are also round-tripped directly.
+
+203 tests passing, analyze clean.

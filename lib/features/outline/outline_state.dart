@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/errors/app_error_code.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/logging/app_log.dart';
+import '../../core/storage/debounced_writer.dart';
 import 'outline_converter.dart';
+import 'outline_store.dart';
 import 'photo_picker_port.dart';
 
 /// Everything the outline studio shows. Immutable, owned by one controller, so
@@ -34,6 +36,10 @@ class OutlineState {
   bool get hasPhoto => photo != null;
   bool get hasOutline => outline != null;
 
+  /// Anything in the studio to show: a chosen photo or a restored outline. A
+  /// restored outline has no photo, so converting again needs a new one.
+  bool get hasContent => hasPhoto || hasOutline;
+
   OutlineState _copy({
     Uint8List? photo,
     bool clearPhoto = false,
@@ -56,6 +62,10 @@ class OutlineState {
   }
 }
 
+/// The outline read from the store before the first frame, overridden by `main`
+/// (D-078).
+final restoredOutlineProvider = Provider<OutlineDraft?>((ref) => null);
+
 final outlineControllerProvider =
     NotifierProvider<OutlineController, OutlineState>(OutlineController.new);
 
@@ -70,11 +80,26 @@ class OutlineController extends Notifier<OutlineState> {
   static const reconvertDelay = Duration(milliseconds: 180);
 
   Timer? _reconvert;
+  final _writer = DebouncedWriter();
+
+  /// The last store write, so a caller that must not lose the outline can wait.
+  Future<void> get saved => _writer.saved;
 
   @override
   OutlineState build() {
-    ref.onDispose(() => _reconvert?.cancel());
-    return const OutlineState();
+    ref.onDispose(() {
+      _reconvert?.cancel();
+      _writer.dispose();
+    });
+
+    final restored = ref.watch(restoredOutlineProvider);
+    if (restored == null) return const OutlineState();
+
+    return OutlineState(
+      outline: restored.outline,
+      detail: restored.detail.clamp(minDetail, maxDetail).toDouble(),
+      thickness: restored.thickness.clamp(minOutlineThickness, maxOutlineThickness).toDouble(),
+    );
   }
 
   Future<void> pickPhoto() async {
@@ -82,6 +107,8 @@ class OutlineController extends Notifier<OutlineState> {
       final bytes = await ref.read(photoPickerProvider).pickPhoto();
       if (bytes == null) return;
       state = state._copy(photo: bytes, outline: null, clearOutline: true, clearFailure: true);
+      // The stored outline belonged to the photo just replaced, so it goes.
+      _persistSoon();
     } on AppFailure catch (failure) {
       _fail(failure);
     } catch (error) {
@@ -91,6 +118,7 @@ class OutlineController extends Notifier<OutlineState> {
 
   void setDetail(double value) {
     state = state._copy(detail: value.clamp(minDetail, maxDetail).toDouble());
+    _persistSoon();
   }
 
   /// Sets how thick the guide lines are drawn. With an outline already made the
@@ -101,6 +129,7 @@ class OutlineController extends Notifier<OutlineState> {
     if (thickness == state.thickness) return;
 
     state = state._copy(thickness: thickness);
+    _persistSoon();
     if (!state.hasOutline) return;
 
     _reconvert?.cancel();
@@ -118,6 +147,7 @@ class OutlineController extends Notifier<OutlineState> {
       clearFailure: true,
       busy: false,
     );
+    _persistSoon();
   }
 
   Future<void> convert() async {
@@ -135,6 +165,7 @@ class OutlineController extends Notifier<OutlineState> {
       // late answer must not put an outline back on an empty studio.
       if (!state.hasPhoto) return;
       state = state._copy(outline: outline, busy: false);
+      _persistSoon();
     } on AppFailure catch (failure) {
       _fail(failure);
     } catch (error) {
@@ -146,5 +177,25 @@ class OutlineController extends Notifier<OutlineState> {
     AppLog.error(failure.code, cause: failure.cause, detail: failure.detail);
     if (!state.hasPhoto) return;
     state = state._copy(busy: false, failure: failure);
+  }
+
+  /// Writes the outline now, for a caller that needs it on disk before it
+  /// continues.
+  Future<void> flush() => _writer.flush(_write);
+
+  void _persistSoon() {
+    _writer.schedule(_write);
+  }
+
+  /// Builds the draft at write time, so a burst of slider changes stores the
+  /// value the user stopped on.
+  Future<void> _write() {
+    return ref.read(outlineStoreProvider).write(
+          OutlineDraft(
+            outline: state.outline,
+            detail: state.detail,
+            thickness: state.thickness,
+          ),
+        );
   }
 }
